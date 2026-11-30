@@ -226,14 +226,39 @@ function Todo() { // [순서04~06]
   - prev : "가장 최신 값"을 React가 넣어 준다. → 세 번 호출하면 3 증가
   - 이전 값을 기준으로 새 값을 만들 때는 함수형 업데이트를 쓰는 것이 안전하다.
     setTodos((prev) => [...prev, newTodo]);
+
+---------------------------------------------------------------------    
+  const [count, setCount] = useState(0);  ← state는 항상 const로 받는다
+
+  1. count는 "이번 렌더링의 사진(스냅샷)"이다
+  - 진짜 state는 React가 들고 있고, count는 그걸 복사해 온 값일 뿐
+  - 복사본을 고쳐도 진짜 state는 안 바뀐다 → 고칠 이유가 없다
+
+  2. 값을 바꾸는 통로는 setCount 하나뿐이다
+  - const로 받으면 count = 5, ++count 같은 실수가 바로 에러가 난다
+  - "바꾸려면 setter를 써라"를 문법이 대신 지켜 준다
+
+  3. let으로 고치면 "돌아가는 것처럼 보이는" 버그가 생긴다
+    let [count, setCount] = useState(0);
+    setCount(++count);  // 복사본을 바꿔서 넘긴 것 → 지금은 맞아 보여도
+                        // 타이머·리셋 등과 섞이면 진짜 state와 값이 어긋난다
+
+  ※ 주의: const는 "재할당 금지"이지 "내용 변경 금지"가 아니다
+    todos.push(newTodo);            // ❌ 에러는 안 나지만 state 직접 변경
+    setTodos([...todos, newTodo]);  // ✅ 새 배열을 만들어서 setter로
+
+  한 줄 요약: state는 읽기만 하고, 바꿀 때는 setter로 새 값을 넘긴다.
 */
 function Update() { // [순서07]
-  const [count, setCount] = useState(0);
+  let [count, setCount] = useState(0);
 
   const plusThreeWrong = () => {
     setCount(count + 1);
     setCount(count + 1);
     setCount(count + 1);
+    // setCount(++count);
+    // setCount(++count);
+    // setCount(++count);
   };
 
   const plusThreeRight = () => {
