@@ -20,7 +20,7 @@ import "./index.css";
 // import App from "./ch03_state/App.jsx";
 // import App from "./ch03_state/Practice.jsx";
 // import App from "./ch04_list/App.jsx";
-import App from "./ch04_list/Practice.jsx";
+// import App from "./ch04_list/Practice.jsx";
 // import App from "./ch05_lifting/App.jsx";
 // import App from "./ch05_lifting/Practice.jsx";
 // import App from "./ch06_effect/App.jsx";
@@ -49,8 +49,20 @@ import App from "./ch04_list/Practice.jsx";
 // import App from "./ch12_redux/Practice.jsx";
 
 /* ---------------- 소셜 로그인 흉내 ---------------- */
-// import App from "./ch13_social_login/App.jsx";
+import App from "./ch13_social_login/App.jsx";
 // import App from "./ch13_social_login/Practice.jsx";
+
+/* ---------------- 커스텀 훅 ---------------- */
+// import App from "./ch14_custom_hooks/App.jsx";
+// import App from "./ch14_custom_hooks/Practice.jsx";
+
+/* ---------------- 성능 최적화 ---------------- */
+// import App from "./ch15_performance/App.jsx";
+// import App from "./ch15_performance/Practice.jsx";
+
+/* ---------------- 팀 프로젝트 준비 ---------------- */
+// import App from "./ch16_practical/App.jsx";
+// import App from "./ch16_practical/Practice.jsx";
 
 createRoot(document.getElementById("root")).render(
   // StrictMode : 개발할 때만 컴포넌트를 일부러 두 번 실행해서 실수를 찾아 준다.

@@ -1,0 +1,26 @@
+/* 실습 문제 1 */
+.btn {
+  padding: 6px 14px;
+  margin-right: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: royalblue;
+  background: royalblue;
+  color: white;
+}
+
+.danger {
+  border-color: crimson;
+  background: crimson;
+  color: white;
+}
+
+.small {
+  padding: 2px 8px;
+  font-size: 12px;
+}

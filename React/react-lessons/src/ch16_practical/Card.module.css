@@ -1,0 +1,20 @@
+/* [순서03] CSS Modules - 파일 이름을 이름.module.css 로 만든다 */
+.card {
+  width: 180px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.title {
+  margin: 0 0 6px;
+  color: royalblue;
+}
+
+.soldOut {
+  opacity: 0.5;
+}
+
+.soldOut .title {
+  text-decoration: line-through;
+}

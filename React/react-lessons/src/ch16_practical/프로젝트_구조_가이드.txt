@@ -1,0 +1,131 @@
+=====================================================================
+[ch16 순서01] 팀 프로젝트 폴더 구조 가이드 (Vite + React)
+=====================================================================
+수업 자료(react-lessons)는 "챕터별"로 모아 두었지만,
+실제 프로젝트는 파일을 "역할별"로 나눈다. 아래는 팀 프로젝트에서 쓰기 좋은 기본 구조다.
+
+my-project/
+├── public/                  이름이 바뀌면 안 되는 정적 파일 (favicon, robots.txt)
+├── .gitignore               Git에 올리지 않을 파일 목록 (아래 "Git에 올리지 않을 파일" 참고)
+├── .env                     환경 변수 (VITE_API_URL 등) - 비밀키 넣지 말 것, Git에 올리지 않음
+├── .env.example             .env 에 어떤 값이 필요한지 보여 주는 견본 - Git에 올림
+├── index.html
+├── package.json
+├── vite.config.js
+└── src/
+    ├── main.jsx             시작 파일 : BrowserRouter, Provider(Context / Redux)를 여기서 감싼다
+    ├── App.jsx              라우트(Routes) 목록
+    ├── index.css            전체 공통 스타일 (reset, 폰트)
+    │
+    ├── pages/               주소(라우트) 하나 = 파일 하나
+    │   ├── Home.jsx
+    │   ├── Login.jsx
+    │   ├── ProductList.jsx
+    │   └── ProductDetail.jsx
+    │
+    ├── components/          여러 페이지에서 쓰는 부품
+    │   ├── common/          버튼, 모달, 입력창 같은 공통 UI
+    │   │   ├── Button.jsx
+    │   │   └── Modal.jsx
+    │   ├── layout/          헤더, 푸터, 레이아웃
+    │   │   ├── Header.jsx
+    │   │   └── Layout.jsx
+    │   └── product/         특정 기능에서만 쓰는 부품
+    │       └── ProductCard.jsx
+    │
+    ├── hooks/               커스텀 훅 (ch14)  useInput.js, useLocalStorage.js ...
+    ├── context/             Context (ch10, ch13)  AuthContext.jsx
+    ├── store/               Redux 쓸 때 (ch12)  index.js, cartSlice.js
+    ├── api/                 서버 요청 함수 모음 (fetch 코드를 컴포넌트 밖으로)
+    ├── utils/               날짜 / 가격 포맷 같은 순수 함수  format.js
+    ├── constants/           고정 값 (카테고리 목록, 메뉴 목록)
+    └── assets/              import 해서 쓰는 이미지, 폰트
+
+---------------------------------------------------------------------
+규칙 (팀에서 처음에 정하고 시작할 것)
+---------------------------------------------------------------------
+1) 이름 규칙
+   - 컴포넌트 파일 : 대문자로 시작 (ProductCard.jsx)
+   - 훅 : use로 시작 (useCart.js)
+   - 그 밖의 JS 파일 : 소문자로 시작 (format.js, api.js)
+   - CSS Modules : 컴포넌트와 같은 이름 (ProductCard.module.css)
+
+2) 컴포넌트 하나 = 파일 하나
+   - 한 파일이 200줄이 넘어가면 나눌 수 있는지 살펴본다.
+
+3) 스타일 방식은 팀에서 하나만
+   - CSS Modules / styled-components / 일반 CSS 중 하나로 통일 (섞으면 찾기 어렵다)
+
+4) 전역 상태는 꼭 필요한 것만
+   - 로그인 사용자, 장바구니, 테마 → Context 또는 Redux
+   - 입력창 값, 모달 열림 여부 → 그 컴포넌트의 useState
+
+5) Git
+   - main 브랜치에 직접 올리지 않고 기능별 브랜치 → Pull Request → 리뷰 후 합치기
+   - node_modules, .env 같은 파일은 올리지 않는다. → 아래 "Git에 올리지 않을 파일" 참고
+
+6) 코드 모양 맞추기
+   - VS Code 확장 Prettier 를 모두 설치하고 "저장할 때 자동 정렬"을 켠다.
+   - 들여쓰기, 따옴표 때문에 생기는 쓸데없는 충돌이 줄어든다.
+
+---------------------------------------------------------------------
+Git에 올리지 않을 파일 (.gitignore)
+---------------------------------------------------------------------
+.gitignore : 프로젝트 맨 위(package.json 옆)에 두는 파일. 여기 적힌 파일 / 폴더는 Git이 무시한다.
+※ npm create vite 로 만들면 .gitignore 가 이미 들어 있다. 아래 내용이 있는지 확인하고, .env 줄을 추가한다.
+
+    # 패키지 - npm install 하면 다시 생긴다 (용량이 매우 큼)
+    node_modules
+
+    # 빌드 결과물 - npm run build 하면 다시 생긴다
+    dist
+    dist-ssr
+
+    # 환경 변수 - 사람마다 / 배포 환경마다 다를 수 있다
+    .env
+    .env.*
+    !.env.example
+    *.local
+
+    # 로그
+    logs
+    *.log
+    npm-debug.log*
+
+    # 에디터, 운영체제가 만드는 파일
+    .vscode/*
+    !.vscode/extensions.json
+    .idea
+    .DS_Store
+    Thumbs.db
+
+왜 빼나?
+  - node_modules : 수만 개 파일, 수백 MB. package.json 만 있으면 npm install 로 똑같이 만들 수 있다.
+  - dist : 빌드할 때마다 새로 만들어지는 결과물.
+  - .env : 팀원마다 값이 다를 수 있고, 실수로 비밀 값이 공개 저장소에 올라가는 것을 막는다.
+  - .vscode, .DS_Store : 각자의 컴퓨터 설정. 다른 팀원에게는 필요 없다.
+    (!.vscode/extensions.json : 팀이 함께 쓸 추천 확장 목록은 예외로 올린다)
+
+꼭 올려야 하는 것
+  - package.json, package-lock.json  (같은 버전으로 설치되게 lock 파일도 반드시 올린다)
+  - .env.example  (값은 비우거나 예시만)
+        VITE_API_URL=
+        VITE_APP_TITLE=
+
+이미 올려 버렸다면?
+  .gitignore 에 추가해도 "이미 올라간 파일"은 계속 추적된다. 아래처럼 Git에서만 지운다. (내 컴퓨터 파일은 그대로)
+      git rm -r --cached node_modules
+      git rm --cached .env
+      git commit -m "Remove ignored files"
+
+---------------------------------------------------------------------
+처음 세팅 순서 (팀장)
+---------------------------------------------------------------------
+1. npm create vite@latest 프로젝트이름  → React, JavaScript
+2. npm install react-router (필요하면 styled-components, @reduxjs/toolkit react-redux)
+3. .gitignore 확인 (.env 줄 추가) + .env.example 만들기
+4. 위 폴더들을 미리 만들어 두고 Git 저장소에 올린다.
+   ※ 빈 폴더는 Git에 올라가지 않는다. 폴더마다 .gitkeep 같은 빈 파일을 하나씩 넣어 둔다.
+5. main.jsx에 BrowserRouter / Provider, App.jsx에 빈 페이지 라우트를 만들어 둔다.
+6. 팀원은 clone → npm install → .env.example 을 복사해서 .env 만들기 → npm run dev
+=====================================================================
