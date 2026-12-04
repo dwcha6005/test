@@ -262,6 +262,7 @@ function Focus() { // [순서06]
   const inputRef = useRef(null);
 
   const handleSubmit = (e) => {
+    debugger;
     e.preventDefault();
     if (text.trim() === "") {
       inputRef.current.focus(); // 비어 있으면 입력창으로 커서 이동

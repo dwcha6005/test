@@ -1,0 +1,326 @@
+// ==========================================================================
+// 함수
+
+
+
+
+function getFormValues() {
+    
+    const hobby = [];
+    hobbies.forEach(function(box) {
+        if(box.checked) {
+            hobby.push(box.value)
+        }
+    })
+
+    return {
+        name: userName.value,
+        id: userId.value,
+        passwd: passwd.value,
+        passwd2: passwd2.value,
+        jumin1: jumin1.value,
+        jumin2: jumin2.value,
+        phone: phone.value,
+        postcode: postcode.value,
+        address1: address1.value,
+        address2: address2.value,
+        email1: email1.value,
+        email2: email2.value,
+        job: job.value,
+        hobby: hobby,
+        motivation: motivation.value
+    }
+}
+
+function validateForm(values) {
+    if (values.name.trim() === "") {
+        return { focus: "userName", message: "이름 입력 필수!" }
+    }
+    if (values.id.trim() === "") {
+        return { focus: "userId", message: "아이디 입력 필수!" }
+    }
+    if (!idOk) {
+        return { focus: "userId", message: "사용 가능한 아이디를 입력하세요!" }
+    }
+    if (values.passwd.trim() === "") {
+        return { focus: "passwd", message: "패스워드 입력 필수!" }
+    }
+    if (!pwOk) {
+        return { focus: "passwd", message: "사용 가능한 패스워드를 입력하세요!" }
+    }
+    if (!pwConfirmOk) {
+        return { focus: "passwd2", message: "패스워드 확인 필수!" }
+    }
+    if (values.jumin1.length !== 6) {
+        return { focus: "jumin1", message: "주민번호 앞 6자리 필수!" }
+    }
+    if (values.jumin2.length !== 7) {
+        return { focus: "jumin2", message: "주민번호 뒤 7자리 필수!" }
+    }
+    if (values.phone.trim() === "") {
+        return { focus: "phone", message: "전화번호 입력 필수!"}
+    }
+    if (values.postcode === "") {
+        return { focus: "btnSearchAddress", message: "주소 검색 필수!" }
+    }
+    if (values.address2.trim() === "") {
+        return { focus: "address2", message: "상세주소 입력 필수!" }
+    }
+    if (values.email1.trim() === "") {
+        return { focus: "email1", message: "이메일 입력 필수!" }
+    }
+    if (values.email2.trim() === "") {
+        return { focus: "email2", message: "이메일 도메인 입력 필수!" }
+    }
+    if (values.job === "") {
+        return { focus: "job", message: "직업 선택 필수!" }
+    }
+    if (values.hobby.length === 0) {
+        return { focus: "hobby1", message: "취미 1개 이상 선택 필수!" }
+    }
+    if (values.motivation.trim() === "") {
+        return { focus: "motivation", message: "가입동기 입력 필수!" }
+    }
+    if (values.motivation.trim().length < 10) {
+        return { focus: "motivation", message: "가입동기 10글자 이상 입력 필수!"}
+    }
+
+    return null;
+}
+
+// 비번확인
+
+function passwdConfirm() {
+    pwConfirmOk = false;
+    if (passwd.value === passwd2.value) {
+        checkPw2Result.textContent = "비밀번호 확인 완료!"
+        checkPw2Result.className = "msg success"
+        pwConfirmOk = true;
+    } else {
+        checkPw2Result.textContent = "비밀번호 다름!"
+        checkPw2Result.className = "msg error"
+        pwConfirmOk = false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// =========================================================================
+// 요소 모으기
+
+
+const joinForm = document.querySelector("#joinForm");
+
+const userName = document.querySelector("#userName");
+const userId = document.querySelector("#userId");
+const passwd = document.querySelector("#passwd");
+const passwd2 = document.querySelector("#passwd2");
+const jumin1 = document.querySelector("#jumin1");
+const jumin2 = document.querySelector("#jumin2");
+const phone = document.querySelector("#phone")
+const postcode = document.querySelector("#postcode");
+const address1 = document.querySelector("#address1");
+const address2 = document.querySelector("#address2");
+const email1 = document.querySelector("#email1");
+const email2 = document.querySelector("#email2");
+const emailDomain = document.querySelector("#emailDomain");
+const job = document.querySelector("#job");
+const checkAll = document.querySelector("#checkAll")
+const hobbies = document.querySelectorAll("input[name='hobby']")
+const motivation = document.querySelector("#motivation");
+
+// 중복체크
+const checkIdResult = document.querySelector("#checkIdResult")
+const checkPwResult = document.querySelector("#checkPasswdResult")
+const checkPw2Result = document.querySelector("#checkPasswd2Result")
+const checkPhoneResult = document.querySelector("#checkPhoneResult")
+
+
+let idOk = false;
+let pwOk = false;
+let pwConfirmOk = false;
+
+
+// 아이디
+userId.addEventListener("keyup", function() {
+    const id = userId.value.trim();
+    idOk = false;
+
+    fetch("data.js")
+        .then((resp) => {
+            if (!resp.ok) {
+                throw new Error("아이디 중복확인 요청 실패: " + resp.status)
+            }
+            return resp.json(); // JSON 문자열 -> 자바스크립트 배열
+        })
+        .then((users) => {
+            if(users.some(user => user.id === id)) {
+                checkIdResult.textContent = "이미 사용 중인 아이디 입니다!"
+                checkIdResult.className = "msg error"
+            } else if (!(id.length >= 5 && id.length <= 10)) {
+                checkIdResult.textContent = "5 ~ 10글자 사이 입력 필수!"
+                checkIdResult.className = "msg error"
+            } else {
+                checkIdResult.textContent = "사용 가능한 아이디!"
+                checkIdResult.className = "msg success"
+                idOk = true;
+            }
+        })
+})
+
+// 비번
+passwd.addEventListener("input", function() {
+
+    pwOk = false;
+
+    if (passwd.value.length < 10 || passwd.value.length > 20) {
+        checkPwResult.textContent = "10 ~ 20자리 입력 필수!"
+        checkPwResult.className = "msg error"
+        return;
+    }
+
+    const allowedRegex = /^[A-Za-z0-9!@#$%]+$/;
+    if (!allowedRegex.test(passwd.value)) {
+        checkPwResult.textContent = 
+            "영문, 숫자, 특수문자(!@#$%)만 사용 가능!"
+        checkPwResult.className = "msg error"
+        return;
+    }
+
+    let count = 0;
+    if (/[A-Z]/.test(passwd.value)) count++;
+    if (/[a-z]/.test(passwd.value)) count++;
+    if (/[0-9]/.test(passwd.value)) count++;
+    if (/[!@#$%]/.test(passwd.value)) count++;
+
+    if (count == 4) {
+        checkPwResult.textContent = "안전 - 4가지 조합 사용"
+        checkPwResult.className = "msg success"
+        pwOk = true;
+    } else if (count == 3) {
+        checkPwResult.textContent = "보통 - 3가지 조합 사용"
+        checkPwResult.className = "msg warning"
+        pwOk = true;
+    } else if (count == 2) {
+        checkPwResult.textContent = "위험 - 2가지 조합 사용"
+        checkPwResult.className = "msg error"
+        pwOk = true;
+    } else {
+        checkPwResult.textContent = 
+            "불가 - 영문 대/소문자, 숫자, 특수문자 중 2가지 이상 조합!"
+        checkPwResult.className = "msg error"
+        pwOk = false;
+    }
+
+    passwdConfirm();
+})
+
+passwd2.addEventListener("input", passwdConfirm)
+
+// 주민번호
+
+jumin1.addEventListener("input", function() {
+    
+    jumin1.value = jumin1.value.replace(/[^0-9]/g, "");
+
+    if (jumin1.value.length === 6) {
+        jumin2.focus()
+    }
+
+})
+
+jumin2.addEventListener("input", function() {
+    jumin2.value = jumin2.value.replace(/[^0-9]/g, "")
+})
+
+
+
+
+// 전화번호
+
+phone.addEventListener("input", function() {
+
+    const phoneRegex = /^010-[0-9]{4}-[0-9]{4}$/;
+
+    if (phone.value === "") {
+        checkPhoneResult.textContent = ""
+        checkPhoneResult.className = "msg"
+
+    } else if (phoneRegex.test(phone.value)) {
+        checkPhoneResult.textContent = "올바른 휴대폰 번호!"
+        checkPhoneResult.className = "msg success"
+
+    } else {
+        checkPhoneResult.textContent = "010-0000-0000 형식으로 입력!"
+        checkPhoneResult.className = "msg error"
+    }
+
+})
+
+
+// 주소
+
+document.querySelector("#btnSearchAddress")
+    .addEventListener("click", () => {
+
+        new daum.Postcode({
+            oncomplete: function(data) {
+
+                postcode.value = data.zonecode;
+                address1.value = data.address;
+
+                address2.focus();
+
+            }
+        }).open();
+
+    })
+
+
+
+// email
+
+emailDomain.addEventListener("change", function() {
+    email2.value = emailDomain.value
+    
+    if (emailDomain.value === "") { // 직접입력 선택 했을 때
+        email2.disabled = false;
+        email2.focus();
+    } else {
+        email2.disabled = true;
+    }
+})
+
+
+// 취미
+checkAll.addEventListener("change", function() {
+    hobbies.forEach(function(box){
+        box.checked = checkAll.checked;
+    })
+})
+hobbies.forEach(function(box) {
+    box.addEventListener("change", function(e) {
+       
+        checkAll.checked = [...hobbies].every(b => b.checked)
+    })
+})
+
+
+// 제출
+joinForm.addEventListener("submit", function(e) {
+    const error = validateForm(getFormValues());
+
+    if (error != null) {    
+        e.preventDefault();
+        alert(error.message);
+        document.getElementById(error.focus).focus();
+    }
+
+})

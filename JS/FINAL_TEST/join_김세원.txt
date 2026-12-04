@@ -1,0 +1,171 @@
+const userId = document.querySelector("#userId");
+const checkIdResult = document.querySelector("#checkIdResult");
+
+let idOk = false;
+
+userId.addEventListener("keyup", function() {
+
+    idOk = false;
+
+    const id = userId.value.trim();
+
+    if (id.length < 5 || id.length > 10) {
+        checkIdResult.textContent = "5 ~ 10글자 사이 입력 필수!";
+        checkIdResult.className = "msg error";
+        return;
+    }
+
+    fetch("data.js")
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(data) {
+
+        const result = data.some(function(member) {
+            return member.userId === id;
+        });
+
+        if (result) {
+            checkIdResult.textContent = "이미 사용 중인 아이디 입니다!";
+            checkIdResult.className = "msg error";
+            idOk = false;
+        } else {
+            checkIdResult.textContent = "사용 가능한 아이디!";
+            checkIdResult.className = "msg success";
+            idOk = true;
+        }
+
+    });
+
+});
+
+const passwd = document.querySelector("#passwd");
+const checkPasswdResult = document.querySelector("#checkPasswdResult");
+
+passwd.addEventListener("input", function() {
+
+    const pw = passwd.value;
+
+    if (pw.length < 10 || pw.length > 20) {
+        checkPasswdResult.textContent = "10 ~ 20자리 입력 필수!";
+        checkPasswdResult.className = "msg error";
+        return;
+    }
+
+    if (/[^a-zA-Z0-9!@#$%]/.test(pw)) {
+        checkPasswdResult.textContent = "영문, 숫자, 특수문자(!@#$%)만 사용 가능!";
+        checkPasswdResult.className = "msg error";
+        return;
+    }
+
+    let count = 0;
+
+    if (/[A-Z]/.test(pw)) count++;
+    if (/[a-z]/.test(pw)) count++;
+    if (/[0-9]/.test(pw)) count++;s
+    if (/[!@#$%]/.test(pw)) count++;
+
+    if (count === 4) {
+        checkPasswdResult.textContent = "안전 - 4가지 조합 사용";
+        checkPasswdResult.className = "msg success";
+    } else if (count === 3) {
+        checkPasswdResult.textContent = "보통 - 3가지 조합 사용";
+        checkPasswdResult.className = "msg warning";
+    } else if (count === 2) {
+        checkPasswdResult.textContent = "위험 - 2가지 조합 사용";
+        checkPasswdResult.className = "msg error";
+    } else {
+        checkPasswdResult.textContent = "불가 - 영문 대/소문자, 숫자, 특수문자 중 2가지 이상 조합!";
+        checkPasswdResult.className = "msg error";
+    }
+
+});
+
+const passwd2 = document.querySelector("#passwd2");
+const checkPasswd2Result = document.querySelector("#checkPasswd2Result");
+
+function checkPasswd2() {
+
+    if (passwd2.value === "") {
+        checkPasswd2Result.textContent = "";
+    } else if (passwd.value === passwd2.value) {
+        checkPasswd2Result.textContent = "비밀번호 확인 완료!";
+        checkPasswd2Result.className = "msg success";
+    } else {
+        checkPasswd2Result.textContent = "비밀번호 다름!";
+        checkPasswd2Result.className = "msg error";
+    }
+}
+
+passwd2.addEventListener("input", checkPasswd2);
+
+passwd.addEventListener("input", checkPasswd2);
+
+const jumin1 = document.querySelector("#jumin1");
+const jumin2 = document.querySelector("#jumin2");
+
+jumin1.addEventListener("input", function() {
+
+    jumin1.value = jumin1.value.replace(/[^0-9]/g, "");
+
+    if (jumin1.value.length === 6) {
+        jumin2.focus();
+    }
+
+});
+
+jumin2.addEventListener("input", function() {
+
+    jumin2.value = jumin2.value.replace(/[^0-9]/g, "");
+
+});
+
+
+const phone = document.querySelector("#phone");
+const checkPhoneResult = document.querySelector("#checkPhoneResult");
+
+phone.addEventListener("input", function() {
+
+    if (phone.value === "") {
+        checkPhoneResult.textContent = "";
+    } else if (/^010-[0-9]{4}-[0-9]{4}$/.test(phone.value)) {
+        checkPhoneResult.textContent = "올바른 휴대폰 번호!";
+        checkPhoneResult.className = "msg success";
+    } else {
+        checkPhoneResult.textContent = "010-0000-0000 형식으로 입력!";
+        checkPhoneResult.className = "msg error";
+    }
+
+});
+
+const email2 = document.querySelector("#email2");
+const emailDomain = document.querySelector("#emailDomain");
+
+emailDomain.addEventListener("change", function() {
+
+    email2.value = emailDomain.value;
+
+    if (emailDomain.value === "직접입력") {
+        email2.readOnly = false;
+        email2.focus();
+    } else {
+        email2.readOnly = true;
+    }
+
+});
+
+const checkAll = document.querySelector("#checkAll");
+
+const hobby1 = document.querySelector("#hobby1");
+const hobby2 = document.querySelector("#hobby2");
+const hobby3 = document.querySelector("#hobby3");
+const hobby4 = document.querySelector("#hobby4");
+
+checkAll.addEventListener("change", function() {
+
+    hobby1.checked = checkAll.checked;
+    hobby2.checked = checkAll.checked;
+    hobby3.checked = checkAll.checked;
+    hobby4.checked = checkAll.checked;
+
+});

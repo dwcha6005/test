@@ -20,7 +20,7 @@ import "./index.css";
 // import App from "./ch03_state/App.jsx";
 // import App from "./ch03_state/Practice.jsx";
 // import App from "./ch04_list/App.jsx";
-// import App from "./ch04_list/Practice.jsx";
+import App from "./ch04_list/Practice.jsx";
 // import App from "./ch05_lifting/App.jsx";
 // import App from "./ch05_lifting/Practice.jsx";
 // import App from "./ch06_effect/App.jsx";
@@ -49,7 +49,7 @@ import "./index.css";
 // import App from "./ch12_redux/Practice.jsx";
 
 /* ---------------- 소셜 로그인 흉내 ---------------- */
-import App from "./ch13_social_login/App.jsx";
+// import App from "./ch13_social_login/App.jsx";
 // import App from "./ch13_social_login/Practice.jsx";
 
 /* ---------------- 커스텀 훅 ---------------- */
