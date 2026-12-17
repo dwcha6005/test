@@ -21,13 +21,28 @@ export const STORAGE_TYPES = {
 };
 
 export function saveToken(token, type) {
-  clearToken(); // 한 곳에만 저장되도록 먼저 모두 지운다
+  // ❌ clearToken() 없이 저장
+  // → localStorage로 로그인 → 로그아웃 없이 다시 쿠키로 로그인하면 토큰이 두 군데 남는다.
+  //   loadToken은 localStorage를 먼저 읽어서 "예전 토큰"을 쓰게 된다.
+
+  // ✅ 한 곳에만 저장되도록 먼저 모두 지운다
+  clearToken();
 
   if (type === "local") {
     localStorage.setItem(KEY, token);
   } else if (type === "session") {
     sessionStorage.setItem(KEY, token);
   } else {
+    // ❌ path=/ 를 빼면
+    // document.cookie = `${KEY}=${encodeURIComponent(token)}; max-age=${TOKEN_LIFETIME_SEC}`;
+    // → 쿠키는 기본으로 "처음 열린 페이지 주소의 폴더" 아래에서만 읽힌다.
+    //   이 예제는 /login에서 시작해서 우연히 Path가 / 가 되어 동작한다.
+    //   실제 소셜 로그인은 카카오에서 /oauth/callback 으로 "페이지 전체가 새로 열리며" 돌아오므로
+    //   Path가 /oauth 가 되고, /mypage에서는 쿠키를 못 읽어서 로그아웃된다. 항상 path=/ 를 붙인다.
+
+    // ❌ max-age를 빼면 → 브라우저를 완전히 닫을 때까지 남는 "세션 쿠키"가 된다. (2분 만료 시연이 안 됨)
+
+    // ✅
     document.cookie = `${KEY}=${encodeURIComponent(token)}; max-age=${TOKEN_LIFETIME_SEC}; path=/`;
   }
 }

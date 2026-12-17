@@ -7,6 +7,8 @@
     // import App from "./ch14_custom_hooks/App.jsx";
     // import App from "./ch14_custom_hooks/Practice.jsx";
 - ch06_effect/App.jsx [순서04] (loading, error 코드)를 옆에 열어 둔다. → useFetch와 비교
+- ❌ / ✅ 표시 : App.jsx와 hooks 파일 안에 ❌(안 좋은 예제)가 주석으로 있다.
+  짧은 건 ✅ 줄을 주석 처리하고 ❌ 줄을 풀어서 비교 / BadRules는 App에서 주석 해제
 
 ---------------------------------------------------------------------
 1교시 (50분) - 커스텀 훅 기본
@@ -16,10 +18,15 @@
   - 판서 : 컴포넌트 = 화면(JSX)을 돌려줌 / 커스텀 훅 = 값과 함수를 돌려줌
   - 이미 써 본 커스텀 훅 : useTheme(ch10), useAuth(ch13)
   - 규칙 2가지 : use로 시작, 맨 위에서만 호출
+  - ❌ BadRules 주석 해제
+       [이벤트 안에서 호출] → "Invalid hook call"
+       [보이기] → if 안의 훅이 생기면서 "Rendered more hooks than during the previous render" 화면 깨짐
 
 [순서02] useInput (15분)  → hooks/useInput.js
   - 시연 : 입력하면 아래 "입력 중"이 바뀜, 제출하면 alert 후 비워짐
   - 포인트 : {...name.bind} = value={name.value} onChange={...} (ch02 스프레드 복습)
+  - ❌ App [순서02] 위 주석 : 훅 없이 입력창마다 useState (비교용)
+  - ❌ useInput : 전부 한 객체로 {...name} → reset, setValue까지 input에 들어가서 콘솔 에러
 
 [순서03] useToggle (5분)
   - 열기/닫기, 다크 모드 두 곳에서 같은 훅 사용
@@ -27,6 +34,7 @@
 [순서04] useLocalStorage (15분)  ★ 실무에서 바로 씀
   - ch07 App.jsx의 loadTodos + useEffect 저장 코드를 보여 준 뒤 → 훅 하나로 바뀐 것 비교
   - 시연 : 닉네임 입력, 글자 크기 변경 → 새로고침 → 유지 / Application 탭에서 ch14- 키 확인
+  - ❌ useLocalStorage : JSON.parse 빼기 → [A+] → 새로고침 → [A+] → "18"+2 = 182px ★ 재미있는 시연
 
 정리 (5분)
 
@@ -36,10 +44,12 @@
 [순서05] useFetch (10분)  → hooks/useFetch.js
   - ch06 [순서04]~[순서05] 코드가 그대로 훅 안으로 들어간 것 확인
   - 시연 : 회원 번호를 바꾸면 다시 요청 (url이 의존성)
+  - ❌ useFetch : if (!url) return 빼기 → Network 탭에 빈 주소(현재 페이지) 요청이 생김
 
 [순서06] useDebounce (5분)
   - 시연 : 빠르게 입력하면 "0.5초 뒤 반영" 값이 입력이 멈춘 뒤에만 바뀜
   - Network 탭 : 글자마다가 아니라 멈췄을 때만 요청
+  - ❌ useDebounce : clearTimeout 빼기 → 글자마다 0.5초 늦게 따라올 뿐, 요청도 글자마다
 
 [순서07] 같은 훅, 다른 state (3분)
   - 하트 두 개가 서로 영향 없음 → "값을 공유하려면 Context나 Redux"
@@ -49,11 +59,14 @@
 
 실습 (30분) : Practice.jsx 문제 1 ~ 5
   - 수업 중 : 문제 1, 2, 3 / 과제 : 문제 4, 5
+  - 정답 파일의 ❌ : reset을 0으로, useTitle 정리 누락, [name] 대괄호, resize 정리 누락, 최근 목록 중복
 
 ---------------------------------------------------------------------
 예상 질문 / 자주 막히는 곳
 ---------------------------------------------------------------------
-- "Invalid hook call" → 일반 함수(이름이 use로 시작하지 않음)나 if문 안에서 훅을 호출
+- "Invalid hook call" → 이벤트 함수나 일반 JS 함수 안에서 훅을 호출 ([순서01] BadRules)
+- "Rendered more hooks than during the previous render" → if문 안에서 훅을 호출
+- 이름이 use로 시작하지 않아도 실행은 된다. 하지만 VSCode / ESLint가 훅 규칙을 검사해 주지 못한다.
 - 훅에서 JSX를 return 하려고 함 → 그건 컴포넌트로 만든다
 - "훅을 쓰면 두 컴포넌트가 값을 공유하나요?" → 아니다 ([순서07])
 - 훅 파일 확장자 : JSX가 없으면 .js, 있으면 .jsx

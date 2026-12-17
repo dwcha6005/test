@@ -54,9 +54,26 @@ import NotFound from "./pages/NotFound.jsx";
   </Route>
 
   → Layout 안의 <Outlet /> 자리에 자식 페이지가 표시된다.
+
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    → ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교한다.
+    ❌ 코드는 App.jsx와 pages 폴더의 각 파일 안에 있다.
 */
 
 export default function App() {
+  // ❌ 1. BrowserRouter로 감싸지 않음
+  // return (
+  //   <Routes>
+  //     <Route path="/" element={<Home />} />
+  //   </Routes>
+  // );
+  // → 화면 전체가 하얗게 깨진다.
+  //   콘솔 : "useRoutes() may be used only in the context of a <Router> component."
+  //   Routes, Link, useNavigate 같은 라우터 기능은 모두 BrowserRouter 안에서만 동작한다.
+
+  // ✅
   return (
     <BrowserRouter>
       <h1 style={{ fontSize: 20 }}>ch08. React Router</h1>

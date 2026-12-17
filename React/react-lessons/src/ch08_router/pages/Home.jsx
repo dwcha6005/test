@@ -15,6 +15,8 @@ export default function Home() {
       <p>
         <Link to="/products">상품 보러 가기 (Link)</Link>
       </p>
+      {/* ❌ 앱 안에서 a 태그로 이동 (비교 시연을 위해 일부러 살려 둠)
+          → 페이지 전체를 서버에서 다시 받는다. 화면이 깜빡이고, 모든 state가 초기화된다. */}
       <p>
         <a href="/products">상품 보러 가기 (a 태그 - 새로고침 발생)</a>
       </p>

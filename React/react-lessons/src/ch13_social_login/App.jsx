@@ -61,6 +61,12 @@ import MyPage from "./pages/MyPage.jsx";
   - 카카오 디벨로퍼스(developers.kakao.com) 등에서 앱을 등록하고 키를 발급받는다.
   - 리다이렉트 주소(콜백 주소)를 등록한다.
   - 토큰 교환은 백엔드(Spring, Node, Next.js Route Handler 등)에서 한다.
+
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    → ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교한다.
+    ❌ 코드는 App.jsx, context, pages 폴더, tokenStorage.js 안에 있다.
 */
 
 export default function App() {
@@ -74,6 +80,10 @@ export default function App() {
             <Route path="login" element={<Login />} />
             <Route path="oauth/callback" element={<OAuthCallback />} />
             <Route path="oauth/:provider" element={<OAuthConsent />} />
+            {/* ❌ RequireAuth 없이 바로 연결
+                <Route path="mypage" element={<MyPage />} />
+                → 로그인 안 한 상태로 마이페이지에 가면 user가 null이라
+                  "Cannot read properties of null (reading 'name')" 에러로 화면이 깨진다. */}
             <Route
               path="mypage"
               element={

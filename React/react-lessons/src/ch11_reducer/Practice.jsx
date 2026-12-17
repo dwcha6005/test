@@ -27,6 +27,8 @@ import { createContext, useContext, useEffect, useReducer } from "react";
   ① cartReducer : ADD(같은 상품이면 qty+1), REMOVE, CHANGE_QTY(qty 0 이하면 삭제), CLEAR
   ② state는 CartStateContext, dispatch는 CartDispatchContext로 내려 주시오.
   ③ 상품 목록, 장바구니 목록, 합계 컴포넌트가 props 없이 동작하게 하시오.
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
@@ -55,6 +57,13 @@ const initialForm = { name: "", email: "", agree: false };
 
 function formReducer(state, action) {
   switch (action.type) {
+    // ❌ 대괄호 없이 name
+    // case "CHANGE":
+    //   return { ...state, name: action.value };
+    // → 이메일을 입력해도 "이름" 칸에 들어간다. name이라는 글자 그대로 키가 된다.
+    //   [action.name] 처럼 대괄호로 감싸야 "변수의 값"(name, email, agree)이 키가 된다.
+
+    // ✅
     case "CHANGE":
       return { ...state, [action.name]: action.value };
     case "RESET":
@@ -69,6 +78,11 @@ function SignupForm() {
 
   const handleChange = (e) => {
     const { name, type, value, checked } = e.target;
+    // ❌ 체크박스도 value로 보냄
+    // dispatch({ type: "CHANGE", name, value });
+    // → 체크박스의 value는 체크 여부와 상관없이 항상 "on" 이다. 한 번 체크하면 해제가 안 된다.
+
+    // ✅
     dispatch({ type: "CHANGE", name, value: type === "checkbox" ? checked : value });
   };
 
@@ -99,6 +113,13 @@ function SignupForm() {
 
 
 // < 문제 3 >
+// ❌ (비교) useState 세 개로 만들 때 자주 하는 실수
+// const [loading, setLoading] = useState(false);
+// const [data, setData] = useState([]);
+// const [error, setError] = useState(null);
+// ... .catch((err) => setError(err.message));   ← setLoading(false)를 빠뜨림
+// → 에러가 나도 "불러오는 중..."이 영원히 남는다. 세 값을 각각 맞춰 줘야 해서 하나씩 빠뜨리기 쉽다.
+
 // 좋은 점 : loading, data, error는 항상 "함께" 바뀐다.
 //          useState 세 개라면 setLoading(false)를 빠뜨리거나 error를 안 지우는 실수가 생기기 쉽다.
 //          reducer에서는 action 하나가 세 값을 한 번에 정해 주므로 어긋난 상태가 생기지 않는다.
@@ -163,6 +184,7 @@ function cartReducer(state, action) {
       return state
         .map((item) => (item.id === action.id ? { ...item, qty: item.qty + action.diff } : item))
         .filter((item) => item.qty > 0);
+      // ❌ .filter를 빼면 → [-]를 계속 누를 때 수량이 0, -1, -2 ... 로 내려간다.
     case "CLEAR":
       return [];
     default:

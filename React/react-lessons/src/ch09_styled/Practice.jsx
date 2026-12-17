@@ -21,6 +21,8 @@ import styled, { css, keyframes } from "styled-components";
   ① [알림 띄우기] 버튼을 누르면 화면 오른쪽 아래에 "저장되었습니다" 토스트가 나타나시오.
   ② 아래에서 위로 올라오며 나타나는 keyframes 애니메이션을 넣으시오.
   ③ 2초 뒤 자동으로 사라지게 하시오. (setTimeout - 연속 클릭 시 이전 타이머는 취소)
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
@@ -35,10 +37,19 @@ const Badge = styled.span`
   font-size: 12px;
   color: white;
   background-color: ${({ $type }) => badgeColors[$type] || "gray"};
+
+  /* ❌ || "gray" 를 빼면  (※ 백틱 안이라 $ 와 { 사이를 띄어 둠)
+     background-color: $ {({ $type }) => badgeColors[$type]};
+     → $type이 없는 "기본" 배지는 배경색이 없어서 흰 글자가 안 보인다. */
 `;
 
 
 // < 문제 2 >
+// ❌ $ 없이 error 로 전달
+// <Input error={hasError} />  +  스타일에서 ({ error }) => ...
+// → 동작은 하지만 콘솔 경고 "Received `true` for a non-boolean attribute `error`" (App.jsx [순서03])
+
+// ✅
 const Input = styled.input`
   padding: 8px;
   border: 2px solid #ccc;
@@ -115,6 +126,14 @@ export default function Practice() {
   const hasError = userId.length > 0 && userId.length < 4;
 
   const showToast = () => {
+    // ❌ clearTimeout을 빼면
+    // → [알림 띄우기]를 0초, 1.5초에 두 번 누르면, 처음 타이머가 2초에 토스트를 닫아 버린다.
+    //   두 번째 토스트가 0.5초 만에 사라진다.
+
+    // ❌ 타이머 id를 let 변수에 저장
+    // let timerId;  → 다시 렌더링되면 값이 사라져서 이전 타이머를 취소할 수 없다. (ch06 [순서07])
+
+    // ✅
     clearTimeout(timerRef.current); // 연속 클릭 시 이전 타이머 취소
     setToast(true);
     timerRef.current = setTimeout(() => setToast(false), 2000);

@@ -11,6 +11,9 @@ export default function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
       const saved = localStorage.getItem(key);
+      // ❌ return saved !== null ? saved : initialValue;   (JSON.parse 없이)
+      // → localStorage에는 문자열만 저장된다. 숫자 18이 "18"(문자열)로 돌아온다.
+      //   [A+] → 새로고침 → [A+]를 누르면 "18" + 2 = "182" → 글자가 182px로 엄청 커진다!
       return saved !== null ? JSON.parse(saved) : initialValue;
     } catch {
       return initialValue;

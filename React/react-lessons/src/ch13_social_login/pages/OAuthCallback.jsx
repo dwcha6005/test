@@ -22,6 +22,13 @@ export default function OAuthCallback() {
   const requestedRef = useRef(false);
 
   useEffect(() => {
+    // ❌ 아래 두 줄(ref 검사)을 빼면
+    // → 동의하고 돌아오면 "로그인 실패 - state 값이 다릅니다."가 0.7초쯤 보였다가 마이페이지로 넘어간다.
+    //   StrictMode가 effect를 두 번 실행 → completeLogin이 두 번 불린다.
+    //   첫 번째가 저장해 둔 state를 지워서 두 번째는 state 검사에서 실패하고,
+    //   첫 번째 요청이 끝나면 그제야 마이페이지로 이동한다. (요청이 두 번 나가는 것 자체가 문제)
+
+    // ✅
     if (requestedRef.current) return;
     requestedRef.current = true;
 

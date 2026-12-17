@@ -17,6 +17,8 @@ export default function Login() {
   const [storageType, setStorageType] = useState("local");
 
   // 이미 로그인했으면 로그인 페이지를 보여 줄 필요가 없다
+  // ❌ if (user) navigate("/mypage");
+  // → 렌더링 중 navigate는 경고만 나고 이동하지 않는다. 화면을 그리면서 보낼 때는 <Navigate /> (ch08)
   if (user) {
     return <Navigate to="/mypage" replace />;
   }

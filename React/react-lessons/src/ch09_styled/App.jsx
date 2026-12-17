@@ -30,6 +30,11 @@ import styled, { createGlobalStyle, css, keyframes, ThemeProvider } from "styled
     npm install styled-components
 
   ※ VSCode 확장 "vscode-styled-components" 를 설치하면 CSS 부분에 색과 자동 완성이 생긴다.
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    - 짧은 ❌ : 같은 자리에 주석. ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교
+    - 긴 ❌   : BadInside 처럼 컴포넌트를 따로 만들었다. 맨 아래 App에서 주석 해제
 */
 
 
@@ -51,6 +56,22 @@ const Box = styled.div`
   margin-bottom: 12px;
 `;
 
+// ❌ 1. 백틱 안에 JS 스타일(camelCase)로 쓰기
+// const BadBox = styled.div`
+//   borderRadius: 8px;
+//   marginBottom: 12px;
+// `;
+// → 에러도 없이 그냥 무시된다. (CSS에는 borderRadius라는 속성이 없다) 백틱 안은 border-radius 처럼 CSS 그대로
+
+// ❌ 2. 세미콜론 빠뜨리기
+// const BadBox = styled.div`
+//   padding: 16px
+//   border: 1px solid #ddd;
+// `;
+// → 두 줄이 "padding: 16px border: 1px solid #ddd" 한 줄로 읽혀서 padding, border 둘 다 적용되지 않는다.
+
+// ❌ 3. 컴포넌트 함수 "안"에서 만들기 → 아래 BadInside 컴포넌트 참고
+
 const Title = styled.h2`
   margin: 0 0 8px;
   font-size: 18px;
@@ -65,7 +86,8 @@ const Title = styled.h2`
 
   $ 붙은 props (transient props)
   - <Button $primary> 처럼 이름 앞에 $를 붙이면 스타일 계산에만 쓰이고, 실제 HTML 태그에는 전달되지 않는다.
-  - $를 안 붙이면 <button primary="true"> 처럼 HTML에 이상한 속성이 붙고 콘솔에 경고가 나온다.
+  - $를 안 붙이면 primary가 실제 <button> 태그까지 넘어가서 콘솔에 경고가 2개 나온다.
+    (styled-components : unknown prop "primary" / React : non-boolean attribute `primary`)
   → 스타일용 props에는 항상 $를 붙인다.
 */
 const Button = styled.button`
@@ -77,6 +99,11 @@ const Button = styled.button`
 
   background-color: ${(props) => (props.$primary ? "royalblue" : "white")};
   color: ${(props) => (props.$primary ? "white" : "royalblue")};
+
+  /* ❌ 함수 없이 props를 바로 사용  (※ 백틱 안이라 $ 와 { 사이를 띄어 둠. 실제로는 붙여 쓴다)
+     background-color: $ {props.$primary ? "royalblue" : "white"};
+     → "props is not defined" 에러로 화면이 깨진다.
+       props는 $ {(props) => ...} 처럼 "함수"로 받아야 한다. */
 
   /* [순서06] & 는 "이 컴포넌트 자신"을 뜻한다. (SCSS와 같은 문법) */
   &:hover {
@@ -123,6 +150,11 @@ const SizeButton = styled(Button)`
 
   이미 만든 스타일을 그대로 가져와서 일부만 바꾼다. (위의 SizeButton도 확장)
 */
+// ❌ Button의 CSS를 통째로 복사해서 DangerButton을 새로 만들기
+// const DangerButton = styled.button` padding: 8px 16px; margin-right: 6px; ... (Button 내용 전부) ... `;
+// → 동작은 한다. 하지만 Button을 고치면 DangerButton도 일일이 고쳐야 한다. 바뀌는 부분만 덮어쓴다.
+
+// ✅
 const DangerButton = styled(Button)`
   border-color: crimson;
   background-color: ${(props) => (props.$primary ? "crimson" : "white")};
@@ -159,6 +191,11 @@ const Card = styled.div`
     font-size: 13px;
   }
 
+  /* ❌ & 를 빼고 쓰기
+     :hover .name { color: royalblue; }
+     → 마우스를 올려도 색이 안 바뀐다. & 가 없으면 "Card 안쪽의 다른 요소에 hover" 라는 뜻이 된다. */
+
+  /* ✅ & = Card 자신 → "Card에 hover 했을 때 안쪽의 .name" */
   &:hover .name {
     color: royalblue;
   }
@@ -182,6 +219,13 @@ const Spinner = styled.div`
   border: 4px solid #ddd;
   border-top-color: royalblue;
   border-radius: 50%;
+
+  /* ❌ 변수 이름을 그냥 쓰기
+     animation: spin 1s linear infinite;
+     → 안 돈다. keyframes는 "spin"이 아니라 자동으로 만든 고유 이름(예: kVEzUc)으로 등록되기 때문
+       spin 변수를 $ {spin} 처럼 넣어야 그 이름이 들어간다. (※ 백틱 안이라 $ 와 { 사이를 띄어 둠) */
+
+  /* ✅ */
   animation: ${spin} 1s linear infinite;
 `;
 
@@ -219,11 +263,50 @@ const ThemePanel = styled.div`
 `;
 
 
+/*
+  ❌ [순서02] styled 컴포넌트를 함수 "안"에서 만들기 (App에서 <BadInside /> 주석 해제)
+*/
+function BadInside() {
+  const [text, setText] = useState("");
+
+  // ❌ 렌더링될 때마다 새 컴포넌트가 만들어진다
+  const MyInput = styled.input`
+    padding: 8px;
+    border: 2px solid crimson;
+  `;
+  // → 글자를 하나 칠 때마다 입력창이 "새 컴포넌트"로 바뀌어서 포커스가 빠진다. (한 글자 치면 커서가 사라짐)
+  //   콘솔 경고 : "The component styled.input with the id of ... has been created dynamically."
+  //   → styled 컴포넌트는 항상 함수 "밖"에 만든다.
+
+  return (
+    <Box>
+      <Title>[순서02-❌] 함수 안에서 styled 만들기</Title>
+      <MyInput value={text} onChange={(e) => setText(e.target.value)} placeholder="글자를 입력해 보기" />
+    </Box>
+  );
+}
+
+/*
+  ❌ [순서08] ThemeProvider 바깥에서 theme 사용 (App에서 <BadNoTheme /> 주석 해제)
+*/
+function BadNoTheme() {
+  // ThemePanel은 theme.panel, theme.point를 읽는데, 이 컴포넌트는 ThemeProvider 밖에 있다.
+  // → 에러는 안 나지만 theme이 빈 객체라 배경색, 글자색이 하나도 안 들어간다.
+  //   theme을 쓰는 컴포넌트는 반드시 ThemeProvider 안에 둔다.
+  return (
+    <ThemePanel>
+      [순서08-❌] ThemeProvider 밖의 ThemePanel : <strong>색이 안 들어간다</strong>
+    </ThemePanel>
+  );
+}
+
 export default function App() {
   const [active, setActive] = useState(false);
   const [dark, setDark] = useState(false);
 
   return (
+    <>
+    {/* <BadNoTheme /> */}
     <ThemeProvider theme={dark ? darkTheme : lightTheme}>
       <GlobalStyle />
       <h1>ch09. styled-components</h1>
@@ -233,6 +316,8 @@ export default function App() {
         <p>Box, Title은 styled로 만든 컴포넌트다. 개발자 도구에서 클래스 이름을 확인해 보자.</p>
       </Box>
 
+      {/* <BadInside /> */}
+
       <Box>
         <Title>[순서03] props로 스타일 바꾸기</Title>
         <Button>기본</Button>
@@ -241,6 +326,13 @@ export default function App() {
           클릭하면 토글 ({active ? "ON" : "OFF"})
         </Button>
         <Button disabled>disabled</Button>
+
+        {/* ❌ $ 없이 스타일용 props 전달 (Button 안의 props.$primary도 props.primary로 바꿔서 비교)
+            <Button primary>$ 없음</Button>
+            → 색은 바뀌지만 콘솔 경고가 2개 나온다.
+              styled-components : it looks like an unknown prop "primary" is being sent through to the DOM
+              React             : Received `true` for a non-boolean attribute `primary`
+              스타일용 값이 실제 HTML 태그까지 넘어갔다는 뜻이다. $를 붙이면 스타일 계산에만 쓰이고 태그로는 안 넘어간다. */}
       </Box>
 
       <Box>
@@ -282,5 +374,6 @@ export default function App() {
         </p>
       </Box>
     </ThemeProvider>
+    </>
   );
 }

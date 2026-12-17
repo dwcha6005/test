@@ -31,12 +31,17 @@ import useLocalStorage from "./hooks/useLocalStorage.js";
 */
 
 
+/* ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답 */
+
 // < 문제 1 >
 function useCounter(initialValue = 0, { min = -Infinity, max = Infinity } = {}) {
   const [count, setCount] = useState(initialValue);
 
   const increase = () => setCount((prev) => Math.min(prev + 1, max));
   const decrease = () => setCount((prev) => Math.max(prev - 1, min));
+
+  // ❌ const reset = () => setCount(0);
+  // → 수량(초기값 1, 최소 1)을 초기화하면 0개가 된다. 훅을 쓰는 쪽이 준 초기값으로 돌아가야 한다.
   const reset = () => setCount(initialValue);
 
   return { count, increase, decrease, reset };
@@ -67,6 +72,7 @@ function useTitle(title) {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = title;
+    // ❌ return을 빼면 → 이 컴포넌트가 화면에서 사라져도 탭 제목이 그대로 남는다.
     return () => {
       document.title = prevTitle; // 컴포넌트가 사라지면 원래 제목으로
     };
@@ -92,6 +98,7 @@ function useForm(initialValues) {
 
   const handleChange = (e) => {
     const { name, type, value, checked } = e.target;
+    // ❌ { ...prev, name: value }  → 어느 칸에 입력해도 name 칸만 바뀐다. (ch11 실습 문제 2와 같은 실수)
     setValues((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
@@ -134,6 +141,8 @@ function useWindowWidth() {
   useEffect(() => {
     const handleResize = () => setWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
+    // ❌ return을 빼면 → 화면에서 사라져도 resize 이벤트가 계속 남아 있다.
+    //   보였다 숨겼다 할 때마다 이벤트가 쌓인다. (StrictMode에서는 처음부터 2개)
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -160,6 +169,8 @@ function RecentPractice() {
   const [recent, setRecent] = useLocalStorage("ch14-recent", []);
 
   const view = (name) => {
+    // ❌ setRecent((prev) => [name, ...prev].slice(0, 3));
+    // → 같은 상품을 여러 번 누르면 "키보드 → 키보드 → 키보드" 처럼 중복으로 쌓인다.
     setRecent((prev) => [name, ...prev.filter((item) => item !== name)].slice(0, 3));
   };
 

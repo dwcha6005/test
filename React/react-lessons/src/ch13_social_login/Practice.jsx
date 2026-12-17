@@ -35,12 +35,23 @@ import OAuthConsent from "./pages/OAuthConsent.jsx";
   ② 최근 5개까지만 남기시오. (slice)
   ③ /history 페이지에 "2026. 11. 24. 오후 7:50:12 - 홍길동 (카카오)" 형식으로 목록을 보여 주고,
      [기록 삭제] 버튼으로 모두 지울 수 있게 하시오. (로그인 없이도 볼 수 있는 페이지)
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
 // < 문제 4 > 로그인 기록 저장 / 읽기
 const HISTORY_KEY = "loginHistory";
 
+// ❌ 저장값 확인 없이 바로 꺼내기
+// function readHistory() {
+//   return JSON.parse(localStorage.getItem(HISTORY_KEY));
+// }
+// → 처음에는 저장된 값이 없어서 null → addHistory의 [item, ...null] 에서 에러
+//   콜백 화면에 "readHistory is not a function or its return value is not iterable"이 뜨고 이동하지 않는다.
+//   없으면 빈 배열로 시작한다.
+
+// ✅
 function readHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
@@ -52,6 +63,7 @@ function readHistory() {
 
 function addHistory(user) {
   const item = { provider: user.provider, name: user.name, time: Date.now() };
+  // ❌ .slice(0, 5) 를 빼면 → 로그인할 때마다 기록이 끝없이 쌓인다.
   const next = [item, ...readHistory()].slice(0, 5);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
 }
@@ -97,7 +109,15 @@ function LogoutTimer() {
 
     tick();
     const id = setInterval(tick, 1000);
+
+    // ❌ return 정리 함수를 빼면
+    // → 로그아웃해도 이전 타이머가 계속 돈다. 토큰이 없으니 0초로 보고 1초마다 logout + 로그인 페이지 이동을 반복한다.
+    //   홈으로 가도 1초 안에 "로그인 시간이 만료되었습니다." 로그인 페이지로 끌려간다. (ch06 [순서03])
     return () => clearInterval(id);
+
+    // ❌ 의존성 배열을 [] 로 두면
+    // → 메뉴(Layout)는 로그인 전부터 화면에 있으므로, 처음 실행 때 user가 null이라 그냥 끝난다.
+    //   로그인해도 다시 실행되지 않아서 타이머가 안 나온다. → user가 바뀔 때 다시 실행 [user]
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user || left === null) return null;
@@ -176,6 +196,7 @@ function PracticeCallback() {
         addHistory(user);
 
         const target = sessionStorage.getItem("redirectAfterLogin") || "/mypage";
+        // ❌ removeItem을 빼면 → 다음에 그냥 로그인해도 계속 예전에 가려던 /settings 로 이동한다.
         sessionStorage.removeItem("redirectAfterLogin");
         navigate(target, { replace: true });
       })

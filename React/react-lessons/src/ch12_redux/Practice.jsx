@@ -30,6 +30,8 @@ import { Provider, useDispatch, useSelector } from "react-redux";
   < 문제 4. selector 함수 > [심화]
   ① (state) => ... 를 컴포넌트마다 쓰지 말고 selectCartCount, selectCartTotal 함수로 만들어 재사용하시오.
   ② 합계가 $100 이상이면 "무료 배송", 아니면 "무료 배송까지 $00 남음"을 표시하시오.
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
@@ -43,10 +45,14 @@ const cartSlice = createSlice({
       if (item) {
         item.qty += 1;
       } else {
+        // ❌ state.items.push(action.payload);
+        // → qty가 없어서(undefined) 수량 칸이 비고, 합계가 NaN이 된다.
         state.items.push({ ...action.payload, qty: 1 });
       }
     },
     removeFromCart: (state, action) => {
+      // ❌ state.items.filter((i) => i.id !== action.payload);
+      // → 삭제가 안 된다. filter가 만든 새 배열을 아무 데도 안 넣었다. (대입하거나 return)
       state.items = state.items.filter((i) => i.id !== action.payload);
     },
     changeQty: (state, action) => {
@@ -129,6 +135,11 @@ function ProductList() {
   const { list, loading, error } = useSelector((state) => state.products);
   const dispatch = useDispatch();
 
+  // ❌ 의존성 배열 없이
+  // useEffect(() => { dispatch(fetchProducts()); });
+  // → 불러오기 → state 변경 → 다시 렌더링 → 또 불러오기 ... 무한 요청 (ch06 [순서04] BadUsers2)
+
+  // ✅ dispatch는 바뀌지 않는 함수라서 [dispatch]는 [] 와 같다. (처음 한 번)
   useEffect(() => {
     dispatch(fetchProducts());
   }, [dispatch]);
@@ -149,6 +160,13 @@ function ProductList() {
 
 // < 문제 2 ③, 문제 4 >
 function Cart() {
+  // ❌ selector 안에서 새 배열을 만들어 반환
+  // const titles = useSelector((state) => state.cart.items.map((i) => i.title));
+  // → 콘솔 경고 "Selector unknown returned a different result when called with the same parameters."
+  //   map은 매번 새 배열을 만들어서, 장바구니가 안 바뀌어도 "바뀌었다"고 보고 계속 다시 렌더링한다.
+  //   원본(items)을 꺼낸 뒤 컴포넌트에서 map 한다.
+
+  // ✅
   const items = useSelector(selectCartItems);
   const total = useSelector(selectCartTotal);
   const dispatch = useDispatch();

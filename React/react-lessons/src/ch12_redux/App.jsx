@@ -61,11 +61,22 @@ import { fetchUsers } from "./store/userSlice.js";
   | 디버깅 도구 없음                  | Redux DevTools : action 기록, 이전 상태로 되돌리기 |
 
   Redux DevTools : 크롬 웹 스토어에서 "Redux DevTools" 확장 설치 → 개발자 도구에 Redux 탭이 생긴다.
+
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    → ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교한다.
+    ❌ 코드는 App.jsx와 store 폴더의 각 파일 안에 있다.
 */
 
 
 // ----- [순서04, 05] 카운터 -----
 function Counter() {
+  // ❌ store에 없는 이름으로 읽기
+  // const value = useSelector((state) => state.count);
+  // → 에러 없이 undefined → 숫자 자리가 빈칸. store/index.js에서 등록한 key(counter)와 slice의 값(value)을 확인
+
+  // ✅
   const value = useSelector((state) => state.counter.value);
   const dispatch = useDispatch();
 
@@ -73,6 +84,10 @@ function Counter() {
     <div>
       <h3>{value}</h3>
       <button onClick={() => dispatch(decrease())}>-1</button>
+      {/* ❌ 괄호 없이 보내기
+             <button onClick={() => dispatch(increase)}>+1</button>
+             → 숫자가 안 바뀐다. 콘솔 경고 "Detected an action creator with type "counter/increase" being dispatched."
+               increase는 action을 "만드는 함수"이고, increase()를 호출해야 action 객체가 나온다. */}
       <button onClick={() => dispatch(increase())}>+1</button>
       <button onClick={() => dispatch(addBy(10))}>+10</button>
       <button onClick={() => dispatch(reset())}>초기화</button>
@@ -143,6 +158,16 @@ function UserList() {
 
 
 export default function App() {
+  // ❌ Provider 바깥에서 useSelector / useDispatch 사용
+  // return (
+  //   <>
+  //     <Counter />
+  //     <Provider store={store}>...</Provider>
+  //   </>
+  // );
+  // → 화면 전체가 하얗게 깨진다. "could not find react-redux context value; please ensure the component is wrapped in a <Provider>"
+
+  // ✅
   return (
     <Provider store={store}>
       <h1>ch12. Redux Toolkit</h1>

@@ -26,6 +26,8 @@ import { lazy, memo, Suspense, useCallback, useMemo, useState } from "react";
   ① AdminPanel.jsx를 lazy로 불러오시오.
   ② [관리자 모드] 체크박스를 켰을 때만 보여 주고, 불러오는 동안 "관리자 화면 준비 중..."을 표시하시오.
   ③ Network 탭에서 체크하는 순간 AdminPanel.jsx를 내려받는지 확인하시오.
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 const AdminPanel = lazy(() => import("./AdminPanel.jsx"));
@@ -58,6 +60,10 @@ export default function Practice() {
   const [admin, setAdmin] = useState(false);
 
   // < 문제 2 >
+  // ❌ const handleAdd = useCallback((id) => setCartCount(cartCount + 1), []);
+  // → [담기]를 여러 번 눌러도 장바구니가 1개에서 멈춘다. (처음의 cartCount 0을 계속 기억, App.jsx [순서03])
+
+  // ✅
   const handleAdd = useCallback((id) => {
     console.log(`${id}번 상품 담기`);
     setCartCount((prev) => prev + 1);
@@ -71,6 +77,8 @@ export default function Practice() {
       .sort((a, b) => (ascending ? a.price - b.price : b.price - a.price)); // filter가 새 배열을 만들어서 원본은 안전
     const sum = list.reduce((acc, p) => acc + p.price, 0);
     return { filtered: list, total: sum };
+    // ❌ 의존성에 ascending을 빠뜨리면 → [정렬] 버튼을 눌러도 순서가 안 바뀐다. (글자는 바뀌는데 목록은 그대로)
+    // ❌ products.sort(...) 를 filter 없이 바로 하면 → 원본 배열이 바뀐다. (ch07 실습 2번)
   }, [keyword, ascending]);
 
   return (

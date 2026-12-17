@@ -33,10 +33,59 @@ import useDebounce from "./hooks/useDebounce.js";
   2) 컴포넌트나 다른 훅의 "맨 위"에서만 호출한다.
      if, for, 일반 함수 안에서 호출하면 안 된다. (useState 규칙과 같다)
   3) 보통 hooks 폴더에 파일 하나에 훅 하나로 만든다.
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    - 짧은 ❌ : 같은 자리에 주석. ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교
+    - 긴 ❌   : BadRules 처럼 컴포넌트를 따로 만들었다. 맨 아래 App에서 주석 해제
+    ❌ 코드는 App.jsx와 hooks 폴더의 각 파일 안에 있다.
 */
 
 
+/*
+  ❌ [순서01] 훅 규칙 어기기 (App에서 <BadRules /> 주석 해제)
+*/
+function BadRules() {
+  const [show, setShow] = useState(false);
+
+  // ❌ 1. if 안에서 훅 호출
+  if (show) {
+    const extra = useInput("");
+    console.log(extra.value);
+  }
+  // → [보이기]를 누르는 순간 화면이 깨진다.
+  //   "Rendered more hooks than during the previous render."
+  //   React는 훅을 "호출된 순서"로 구분하는데, 조건에 따라 개수가 달라지면 순서가 어긋난다.
+
+  // ❌ 2. 이벤트 함수 안에서 훅 호출
+  const handleClick = () => {
+    const name = useInput("");
+    console.log(name.value);
+  };
+  // → [이벤트 안에서 호출]을 누르면 "Invalid hook call. Hooks can only be called inside of the body of a function component."
+  //   훅은 컴포넌트(또는 다른 훅)의 "맨 위"에서만 호출한다.
+
+  return (
+    <section style={{ background: "#fff3f3" }}>
+      <h2>[순서01-❌] 훅 규칙 어기기</h2>
+      <button onClick={() => setShow(true)}>보이기 (if 안의 훅)</button>
+      <button onClick={handleClick}>이벤트 안에서 호출</button>
+    </section>
+  );
+}
+
+
 // [순서02] useInput
+
+// ❌ (비교) 훅 없이 입력창마다 따로 만들기 (ch03 [순서04])
+// const [name, setName] = useState("");
+// const [email, setEmail] = useState("");
+// <input value={name} onChange={(e) => setName(e.target.value)} />
+// <input value={email} onChange={(e) => setEmail(e.target.value)} />
+// 제출 후 : setName(""); setEmail("");
+// → 동작은 한다. 입력창이 10개면 같은 코드가 10번 반복된다.
+
+// ✅
 function InputDemo() { // [순서02]
   const name = useInput("");
   const email = useInput("");
@@ -192,6 +241,7 @@ export default function App() {
   return (
     <div>
       <h1>ch14. 커스텀 훅</h1>
+      {/* <BadRules /> */}
       <InputDemo />
       <ToggleDemo />
       <LocalStorageDemo />

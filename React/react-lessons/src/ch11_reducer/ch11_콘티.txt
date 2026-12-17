@@ -5,6 +5,8 @@
 - 설치할 패키지 없음
 - main.jsx에서 ch11_reducer/App.jsx 줄만 주석 해제
 - ch07 App.jsx를 옆에 열어 둔다. (onCreate/onToggle/onDelete와 reducer 비교용)
+- ❌ / ✅ 표시 : App.jsx 안에 ❌(안 좋은 예제)가 주석으로 있다.
+  ✅ 줄을 주석 처리하고 ❌ 줄을 풀어서 보여 준 뒤 다시 원복한다.
 
 ---------------------------------------------------------------------
 1교시 (50분)
@@ -16,14 +18,19 @@
   - 판서 : 버튼 → dispatch(action) → reducer(state, action) → 새 state → 화면
   - 비유 : dispatch = 주문서 제출, reducer = 주방
   - 시연 : 카운터 버튼들 / dispatch({ type: "INCRESE" }) 오타 → 에러 메시지 확인 → 원복
+  - ❌ default: return state → 같은 오타인데 아무 반응 없음 → 그래서 throw
+  - ❌ INCREASE의 return 빠뜨림 → +1을 눌렀는데 숫자가 줄어든다 (다음 case로 넘어감)
+  - ❌ onClick={dispatch(...)} → "Too many re-renders" / dispatch("INCREASE") 문자열 → 알 수 없는 action
 
 [순서03] payload (5분)
   - +10 버튼 : action에 값을 담아 보낸다.
 
 [순서04] reducer 규칙 (5분)
-  - 시연 : CREATE에서 state.push(...) 후 return state 로 바꿔 보기 → 화면이 안 바뀜 → 원복
-           (같은 배열을 return 하면 React는 "바뀐 게 없다"고 판단)
-  - id를 reducer 밖에서 만드는 이유 : 순수 함수 (StrictMode가 reducer도 두 번 실행)
+  - ❌ CREATE에서 state.unshift 후 return state → 같은 할 일이 두 개씩 추가 + key 중복 경고 → 원복
+       (StrictMode가 reducer를 두 번 실행 / 같은 배열이라 React는 "안 바뀜"으로 보는데
+        setContent("")가 다시 그려서 보일 뿐 → ch04 push 질문과 같은 원리)
+  - ❌ TOGGLE에서 객체 직접 수정 → 체크박스가 안 눌림 ★ (StrictMode가 두 번 실행해서 되돌림)
+  - ❌ reducer 안에서 nextId++ → id가 2씩 건너뜀 → id는 reducer 밖에서 만든다 (순수 함수)
 
 [순서05] 할 일 앱 (10분)
   - ch07의 map / filter 코드가 그대로 reducer의 case로 옮겨졌다는 것을 비교
@@ -34,11 +41,13 @@
 
 실습 (10분 + 과제) : Practice.jsx 문제 1 ~ 4
   - 수업 중 : 문제 1, 2 / 과제 : 문제 3, 4 (문제 4는 ch12 Redux 장바구니와 비교)
+  - 정답 파일의 ❌ : [action.name] 대괄호 누락, 체크박스 value("on"), useState 세 개 실수, qty 음수
 
 ---------------------------------------------------------------------
 예상 질문 / 자주 막히는 곳
 ---------------------------------------------------------------------
 - case에서 return을 빠뜨림 → 다음 case로 넘어가거나(break 없음) undefined가 state가 됨
-- case 안에서 const를 쓰면 중괄호 블록 { } 로 감싸야 한다. (문제 4 ADD)
+- case 안에서 const를 쓸 때는 중괄호 블록 { } 로 감싸는 습관 (문제 4 ADD)
+  → 다른 case에 같은 이름의 const가 있으면 "already been declared" 에러가 나기 때문
 - "dispatch는 왜 화살표 함수로 감싸나요?" → onClick={dispatch({...})}는 렌더링 중 바로 실행 (ch03 fn vs fn())
 =====================================================================

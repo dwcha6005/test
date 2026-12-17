@@ -27,9 +27,24 @@ export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(false);
   const toggleTheme = () => setDark((prev) => !prev);
 
+  // ❌ value를 빠뜨림
+  // return <ThemeContext>{children}</ThemeContext>;
+  // → 안쪽에서 꺼내면 undefined → useTheme의 에러가 난다. 공유할 값은 value에 넣어야 전달된다.
+
+  // ❌ state를 Provider 컴포넌트 "밖"에 일반 변수로
+  // let dark = false;  (함수 밖)
+  // → toggleTheme에서 값을 바꿔도 다시 렌더링이 안 되어 화면이 안 바뀐다. 바뀌는 값은 state로
+
+  // ✅
   return <ThemeContext value={{ dark, toggleTheme }}>{children}</ThemeContext>;
 }
 
+// ❌ 커스텀 훅 없이 컴포넌트마다 직접 꺼내기
+// const { dark } = useContext(ThemeContext);
+// → Provider 밖에서 쓰면 null에서 꺼내려다 "Cannot destructure property 'dark' of null" 이라는
+//   알아보기 어려운 에러가 난다. 컴포넌트마다 ThemeContext도 import 해야 한다.
+
+// ✅ 커스텀 훅 : 꺼내기 + 친절한 에러 메시지를 한 곳에서
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {

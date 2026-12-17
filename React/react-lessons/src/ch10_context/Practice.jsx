@@ -19,6 +19,8 @@ import { createContext, useContext, useState } from "react";
   ② ProductList(상품 목록 + [담기]), CartBadge(🛒 3), CartList(담긴 목록 + [빼기])를 만드시오.
   ③ 같은 상품을 다시 담으면 qty를 1 늘리시오. (ch04 실습 복습)
   ④ 세 컴포넌트가 서로 떨어져 있어도(형제, 다른 깊이) 같은 장바구니를 보는 것을 확인하시오.
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
@@ -46,6 +48,13 @@ function Greeting() {
 
 function LanguageDemo() {
   const [lang, setLang] = useState("ko");
+
+  // ❌ lang만 공유
+  // <LanguageContext value={lang}>
+  // → Greeting은 되지만 Header에서 setLang을 꺼낼 수 없어서 버튼으로 언어를 못 바꾼다.
+  //   바꾸는 함수도 같이 넣는다. (const { lang } = ... 로 꺼내는 쪽 코드도 달라짐에 주의)
+
+  // ✅
   return (
     <LanguageContext value={{ lang, setLang }}>
       <Header />
@@ -67,6 +76,8 @@ function AuthProvider({ children }) {
 
 function useAuth() {
   const context = useContext(AuthContext);
+  // ❌ 아래 if 줄을 빼면
+  // → AuthProvider 밖에서 쓰면 "Cannot destructure property 'user' of null" 처럼 원인을 알기 어려운 에러
   if (!context) throw new Error("useAuth는 AuthProvider 안에서 사용하세요.");
   return context;
 }
@@ -104,6 +115,20 @@ function CartProvider({ children }) {
   const [items, setItems] = useState([]);
 
   const addItem = (product) => {
+    // ❌ 원래 있던 객체의 qty를 직접 늘리기
+    // setItems((prev) => {
+    //   const found = prev.find((item) => item.id === product.id);
+    //   if (found) {
+    //     found.qty += 1; // 원본 객체를 직접 수정
+    //     return [...prev];
+    //   }
+    //   return [...prev, { ...product, qty: 1 }];
+    // });
+    // → 같은 상품을 두 번째 담을 때 qty가 2가 아니라 3이 된다! (개발 모드)
+    //   StrictMode는 set 안의 함수를 일부러 두 번 실행해서 "원본을 직접 고치는 실수"를 드러낸다.
+    //   객체도 { ...item, qty: item.qty + 1 } 처럼 새로 만들어야 한다. (ch04)
+
+    // ✅
     setItems((prev) => {
       const exists = prev.some((item) => item.id === product.id);
       if (exists) {

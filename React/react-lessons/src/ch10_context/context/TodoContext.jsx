@@ -12,6 +12,12 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
            TodoEditor는 onCreate만 필요한데, 같은 Context에 todos가 있으면 todos가 바뀔 때마다 다시 그려진다.
   - 수업에서는 "나눌 수 있다"는 것만 알고 넘어간다. (성능 최적화는 useMemo, useCallback과 함께 다룸)
 */
+// ❌ 기본값을 빈 배열로
+// const TodoStateContext = createContext([]);
+// → Provider 밖에서 useTodos()를 써도 에러 없이 빈 배열이 나온다.
+//   "할 일이 왜 안 보이지?" 하고 원인을 찾기 어렵다. 기본값을 null로 두고 훅에서 에러를 던진다.
+
+// ✅
 const TodoStateContext = createContext(null);
 const TodoDispatchContext = createContext(null);
 
@@ -45,6 +51,12 @@ export function TodoProvider({ children }) {
   const onToggle = (id) => setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, isDone: !t.isDone } : t)));
   const onDelete = (id) => setTodos((prev) => prev.filter((t) => t.id !== id));
 
+  // ❌ 하나의 Context에 데이터와 함수를 모두 넣기 ([순서07])
+  // <TodoContext value={{ todos, onCreate, onToggle, onDelete }}>
+  // → 동작은 한다. 하지만 todos가 바뀔 때마다 onCreate만 쓰는 TodoEditor까지 다시 렌더링된다.
+  //   (작은 앱에서는 차이가 거의 없다. "나눌 수 있다"만 기억)
+
+  // ✅ 데이터 / 함수 Context 나누기
   return (
     <TodoStateContext value={todos}>
       <TodoDispatchContext value={{ onCreate, onToggle, onDelete }}>{children}</TodoDispatchContext>

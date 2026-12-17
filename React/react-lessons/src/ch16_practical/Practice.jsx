@@ -29,10 +29,20 @@ import photo3 from "./assets/gallery3.svg";
   ① assets 폴더의 gallery1 ~ 3.svg 를 import 해서 썸네일(가로 120px)로 보여 주시오.
   ② 썸네일을 클릭하면 모달로 크게 보여 주시오.
   ③ 모달 안에 [이전] [다음] 버튼을 만들고, 키보드 ← → 로도 넘길 수 있게 하시오. (마지막 다음은 처음으로)
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 
 // < 문제 1 >
+// ❌ ...rest 없이 필요한 것만 받기
+// function Button({ variant, size, children }) {
+//   return <button className={...}>{children}</button>;
+// }
+// → <Button onClick={...}> 을 눌러도 아무 일도 없고, disabled도 안 먹는다. onClick, disabled가 <button>까지 안 넘어갔다.
+//   나머지 props는 ...rest 로 모아서 그대로 넘긴다. (children도 rest 안에 들어 있다)
+
+// ✅
 function Button({ variant = "default", size, className = "", ...rest }) {
   const classNames = [btn.btn, btn[variant], size === "small" ? btn.small : "", className].filter(Boolean).join(" ");
   return <button className={classNames} {...rest} />;
@@ -73,6 +83,7 @@ function ConfirmPractice() {
 
   const confirmDelete = () => {
     setTodos((prev) => prev.filter((todo) => todo !== deleteTarget));
+    // ❌ 아래 줄을 빼면 → 삭제는 되는데 모달이 안 닫힌다. (deleteTarget이 남아 있어서 open이 계속 true)
     setDeleteTarget(null);
   };
 
@@ -119,6 +130,8 @@ function PaginationPractice() {
 
   const changeSize = (e) => {
     setPageSize(Number(e.target.value));
+    // ❌ setPage(1)을 빼면
+    // → 5개씩 보기로 8페이지에 있다가 20개씩으로 바꾸면 전체가 2페이지뿐이라 빈 화면 + "8 / 2"
     setPage(1);
   };
 
@@ -155,6 +168,9 @@ const photos = [
 function GalleryPractice() {
   const [index, setIndex] = useState(null); // 크게 보는 사진 번호 (null이면 닫힘)
 
+  // ❌ const prev = () => setIndex((i) => (i - 1) % photos.length);
+  // → 첫 사진에서 [이전]을 누르면 (0 - 1) % 3 = -1 → photos[-1]은 undefined
+  //   "Cannot read properties of undefined (reading 'title')" 화면이 깨진다. → 길이를 더한 뒤 나눈다.
   const prev = () => setIndex((i) => (i - 1 + photos.length) % photos.length);
   const next = () => setIndex((i) => (i + 1) % photos.length);
 
@@ -167,6 +183,7 @@ function GalleryPractice() {
       if (e.key === "ArrowRight") next();
     };
     window.addEventListener("keydown", handleKeyDown);
+    // ❌ return을 빼면 → 사진을 넘길 때마다 keydown 이벤트가 하나씩 더 쌓여서 → 키 한 번에 여러 장씩 넘어간다.
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 

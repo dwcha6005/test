@@ -17,10 +17,16 @@ const linkStyle = ({ isActive }) => ({
   color: isActive ? "crimson" : "royalblue",
 });
 
+// ❌ style에 객체를 바로 넣고 isActive를 사용
+// <NavLink to="/" style={{ color: isActive ? "crimson" : "royalblue" }}>
+// → "isActive is not defined" 에러. isActive는 style에 "함수"를 넣었을 때만 받을 수 있다.
+
 export default function Layout() {
   return (
     <div>
       <nav style={{ padding: "10px 0", borderBottom: "1px solid #ccc", marginBottom: 12 }}>
+        {/* ❌ end를 빼면 → "/about", "/products"도 "/"로 시작하므로 모든 페이지에서 "홈"이 같이 active
+            <NavLink to="/" style={linkStyle}>홈</NavLink> */}
         <NavLink to="/" end style={linkStyle}>
           홈
         </NavLink>
@@ -32,7 +38,10 @@ export default function Layout() {
         </NavLink>
       </nav>
 
-      {/* 자식 라우트의 페이지가 여기에 표시된다 */}
+      {/* ❌ <Outlet />을 빼면 → 메뉴와 푸터만 보이고, 어떤 메뉴를 눌러도 페이지 내용이 안 나온다.
+             자식 페이지가 "어디에" 들어갈지 정해 주는 자리가 Outlet이다. */}
+
+      {/* ✅ 자식 라우트의 페이지가 여기에 표시된다 */}
       <Outlet />
 
       <footer style={{ marginTop: 20, color: "gray" }}>© DOM 마켓</footer>

@@ -29,6 +29,8 @@ import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useNavig
      로그인하지 않았으면 <Navigate to="/login" replace /> 로 로그인 페이지로 보내시오.
   ③ 로그인 상태면 메뉴에 [로그아웃] 버튼을 표시하시오.
   ※ user state와 함수를 여러 페이지에 props로 전달해야 해서 불편하다 → ch10 Context API에서 해결
+
+  ※ 표시 규칙 : ❌ 학생들이 자주 쓰는 틀린 답 (주석) / ✅ 정답
 */
 
 const posts = [
@@ -91,6 +93,10 @@ function BoardList() {
 function BoardDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  // ❌ const index = posts.findIndex((p) => p.id === id);
+  // → 주소의 id는 문자열이라 항상 -1 → 모든 글이 "존재하지 않는 글입니다."
+
+  // ✅
   const index = posts.findIndex((p) => p.id === Number(id));
 
   if (index === -1) {
@@ -103,6 +109,13 @@ function BoardDetail() {
   }
 
   const post = posts[index];
+
+  // ❌ 다음 글 = 지금 번호 + 1
+  // navigate(`/board/${Number(id) + 1}`)
+  // → 글 번호가 1, 2, 3 처럼 이어져 있을 때만 된다. 중간 글이 삭제되면(1, 3, 7) 없는 번호로 이동한다.
+  //   배열에서 "앞 / 뒤 칸"의 글을 꺼내는 게 정확하다.
+
+  // ✅
   const prev = posts[index - 1];
   const next = posts[index + 1];
 
@@ -111,6 +124,8 @@ function BoardDetail() {
       <h2>{post.title}</h2>
       <p>작성자 : {post.writer}</p>
       <p>{post.content}</p>
+      {/* ❌ disabled={!prev} 를 빼면 → 첫 글에서 [이전 글]을 누를 때 prev가 undefined
+             콘솔에 "Cannot read properties of undefined (reading 'id')" 에러가 나고 아무 일도 없다. */}
       <button disabled={!prev} onClick={() => navigate(`/board/${prev.id}`)}>
         이전 글
       </button>
@@ -145,6 +160,17 @@ function Login({ onLogin }) {
 
 // < 문제 4 ② >
 function MyPage({ user }) {
+  // ❌ 1. 렌더링 중에 navigate 호출
+  // const navigate = useNavigate();
+  // if (!user) navigate("/login");
+  // → 콘솔 경고 "You should call navigate() in a React.useEffect()..." 로그인 페이지로 이동하지 않는다.
+  //   화면을 그리면서 다른 주소로 보낼 때는 <Navigate /> 컴포넌트를 return 한다.
+
+  // ❌ 2. replace 없이 Navigate
+  // return <Navigate to="/login" />;
+  // → 로그인 페이지에서 브라우저 [뒤로]를 누르면 /mypage → 다시 /login 으로 튕겨서 뒤로 갈 수 없다.
+
+  // ✅
   if (!user) {
     return <Navigate to="/login" replace />;
   }

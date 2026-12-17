@@ -30,10 +30,21 @@ import { useReducer, useRef, useState } from "react";
      버튼 클릭 → dispatch({ type: "INCREASE" }) → reducer(현재state, action) → 새 state → 화면 갱신
 
   비유 : dispatch는 "주문서 제출", reducer는 "주문서를 보고 처리하는 주방"
+
+  ※ 표시 규칙 (ch06과 같음)
+    ❌ : 안 좋은 예제 (주석 처리) / ✅ : 최종 코드
+    → ✅ 코드를 주석 처리하고 ❌ 코드를 풀어서 비교한다.
 */
 
 function counterReducer(state, action) {
   switch (action.type) {
+    // ❌ return 빠뜨림
+    // case "INCREASE":
+    //   state + 1;
+    // → return이 없으면 다음 case로 그냥 넘어간다. (break도 없으므로)
+    //   +1 버튼을 눌렀는데 아래 DECREASE의 return state - 1 이 실행되어 숫자가 줄어든다!
+
+    // ✅
     case "INCREASE":
       return state + 1;
     case "DECREASE":
@@ -44,7 +55,10 @@ function counterReducer(state, action) {
     case "ADD":
       return state + action.payload;
     default:
-      // 오타 등으로 모르는 action이 오면 바로 알 수 있게 에러를 던진다.
+      // ❌ default: return state;
+      // → 동작은 한다. 하지만 dispatch({ type: "INCRESE" }) 처럼 오타가 나도 아무 반응이 없어서 원인을 못 찾는다.
+
+      // ✅ 오타 등으로 모르는 action이 오면 바로 알 수 있게 에러를 던진다.
       throw new Error(`알 수 없는 action : ${action.type}`);
   }
 }
@@ -56,6 +70,12 @@ function Counter() {
     <div>
       <h3>{count}</h3>
       <button onClick={() => dispatch({ type: "DECREASE" })}>-1</button>
+      {/* ❌ 1. 화살표 함수 없이 dispatch 호출
+             <button onClick={dispatch({ type: "INCREASE" })}>+1</button>
+             → 화면이 그려지는 순간 dispatch 실행 → 다시 렌더링 → 또 dispatch ... "Too many re-renders" 화면 깨짐
+          ❌ 2. action을 문자열로 보냄
+             <button onClick={() => dispatch("INCREASE")}>+1</button>
+             → reducer의 action.type이 undefined → "알 수 없는 action : undefined" 에러 */}
       <button onClick={() => dispatch({ type: "INCREASE" })}>+1</button>
       <button onClick={() => dispatch({ type: "ADD", payload: 10 })}>+10</button>
       <button onClick={() => dispatch({ type: "RESET" })}>초기화</button>
@@ -80,10 +100,41 @@ function Counter() {
 
 
 // [순서05] 할 일 앱 reducer
+
+// ❌ reducer 밖의 변수로 id 만들기 (순수 함수 규칙 위반)
+// let nextId = 3;
+// case "CREATE":
+//   return [{ ...action.payload, id: nextId++ }, ...state];
+// → id가 2씩 건너뛴다. (개발 모드, reducer 안에 console.log를 찍어 보면 추가 한 번에 두 번씩 실행된다)
+//   StrictMode가 reducer를 일부러 두 번 실행하는데, 그때마다 nextId가 올라가기 때문
+//   → id처럼 매번 달라지는 값은 dispatch 하기 "전에" 만들어서 action에 담는다. (아래 onCreate)
+
 function todoReducer(state, action) {
   switch (action.type) {
+    // ❌ 원본 배열에 push 하고 그대로 return
+    // case "CREATE":
+    //   state.unshift(action.payload);
+    //   return state;
+    // → 같은 할 일이 "두 개씩" 추가되고 콘솔에 key 중복 경고가 나온다! (개발 모드)
+    //   StrictMode가 reducer를 두 번 실행 → 원본 배열에 unshift가 두 번 일어난다.
+    //   게다가 같은 배열을 return 해서 React는 "바뀐 게 없다"고 보는데,
+    //   같은 클릭에서 setContent("")가 다시 그리게 만들어서 "되는 것처럼" 보일 뿐이다. (ch04 push 질문과 같은 원리)
+
+    // ✅
     case "CREATE":
       return [action.payload, ...state];
+
+    // ❌ 찾은 객체를 직접 고치기
+    // case "TOGGLE": {
+    //   const todo = state.find((t) => t.id === action.id);
+    //   todo.isDone = !todo.isDone;
+    //   return [...state];
+    // }
+    // → 체크박스를 눌러도 체크가 안 된다! (개발 모드)
+    //   StrictMode가 reducer를 두 번 실행 → true로 바꿨다가 다시 false로 되돌린다.
+    //   새 배열을 만들어도 안의 객체를 직접 고치면 소용없다. 객체도 새로 만든다. ({ ...todo, isDone })
+
+    // ✅
     case "TOGGLE":
       return state.map((todo) => (todo.id === action.id ? { ...todo, isDone: !todo.isDone } : todo));
     case "DELETE":

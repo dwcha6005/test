@@ -26,6 +26,20 @@ export function AuthProvider({ children }) {
     - 저장해 둔 토큰이 있으면 서버(getMe)에 보내서 아직 유효한지 확인하고 user를 다시 채운다.
     - 만료되었거나 잘못된 토큰이면 지운다.
   */
+  // ❌ 저장된 토큰이 "있기만 하면" 로그인으로 처리
+  // useEffect(() => {
+  //   const token = loadToken();
+  //   if (token) setUser(decodeToken(token));
+  //   setChecking(false);
+  // }, []);
+  // → 만료된 토큰이어도 로그인 상태가 된다. 개발자 도구에서 토큰 내용을 바꿔 넣어도 통과한다.
+  //   "저장소에 남아 있다 ≠ 로그인 상태" → 반드시 서버(getMe)에 확인한다.
+
+  // ❌ 토큰 대신 사용자 정보를 그대로 저장
+  // localStorage.setItem("user", JSON.stringify({ name: "홍길동" }));
+  // → 누구나 Application 탭에서 값을 고쳐서 다른 사람으로 로그인할 수 있다.
+
+  // ✅
   useEffect(() => {
     const token = loadToken();
     if (!token) {
@@ -55,6 +69,11 @@ export function AuthProvider({ children }) {
     const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY));
     sessionStorage.removeItem(PENDING_KEY);
 
+    // ❌ state 검사를 빼면
+    // → 다른 사람이 만든 /oauth/callback?code=... 링크를 누르기만 해도 그 사람 계정으로 로그인될 수 있다. (CSRF)
+    //   지금은 주소창에 /oauth/callback?code=aaa&state=bbb 를 넣으면 "state 값이 다릅니다"로 막힌다.
+
+    // ✅
     if (!pending || pending.state !== state) {
       throw new Error("state 값이 다릅니다. 로그인을 처음부터 다시 시도하세요.");
     }

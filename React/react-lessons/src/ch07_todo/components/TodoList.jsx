@@ -13,6 +13,17 @@ export default function TodoList({ todos, onToggle, onDelete }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all"); // all | active | done
 
+  // ❌ 걸러진 목록을 state로 저장
+  // const [filtered, setFiltered] = useState(todos);
+  // → 할 일을 추가 / 삭제해도 목록이 안 바뀐다. useState(todos)는 "처음 한 번"만 초기값으로 쓰이기 때문
+  //   useEffect로 todos, search, filter가 바뀔 때마다 setFiltered 해도 동작은 하지만
+  //   렌더링이 한 번 더 일어나고 코드만 길어진다. (ch06 [순서08])
+
+  // ❌ 대소문자 구분
+  // .filter((todo) => todo.content.includes(search))
+  // → "react"로 검색하면 "React 공부하기"가 안 나온다. 둘 다 toLowerCase()로 맞춘다.
+
+  // ✅ 렌더링 중에 계산
   const filtered = todos
     .filter((todo) => todo.content.toLowerCase().includes(search.toLowerCase()))
     .filter((todo) => {

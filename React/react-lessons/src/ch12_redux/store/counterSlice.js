@@ -29,7 +29,25 @@ const counterSlice = createSlice({
     addBy: (state, action) => {
       state.value += action.payload;
     },
-    reset: () => ({ value: 0 }), // 새 값을 return 하는 방식
+
+    // ❌ 1. state 변수에 새 객체를 대입
+    // reset: (state) => {
+    //   state = { value: 0 };
+    // },
+    // → [초기화]를 눌러도 그대로다. state라는 "변수 이름"만 다른 객체를 가리키게 바뀌었을 뿐,
+    //   실제 store의 state는 안 바뀐다. 통째로 바꿀 때는 return 한다.
+
+    // ❌ 2. 직접 수정 + 새 값 return 을 같이 함
+    // reset: (state) => {
+    //   state.value = 0;
+    //   return { value: 0 };
+    // },
+    // → 숫자가 0이 아닐 때 [초기화]를 누르면 초기화가 안 되고 콘솔 에러
+    //   "[Immer] An immer producer returned a new value *and* modified its draft."
+    //   둘 중 하나만 한다.
+
+    // ✅ 새 값을 return 하는 방식
+    reset: () => ({ value: 0 }),
   },
 });
 
