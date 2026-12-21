@@ -23,7 +23,11 @@ import "./index.css";
 // import App from "./ch04_list/Practice.jsx";
 // import App from "./ch05_lifting/App.jsx";
 // import App from "./ch05_lifting/Practice.jsx";
+<<<<<<< HEAD
 // import App from "./ch06_effect/App.jsx";
+=======
+import App from "./ch06_effect/App.jsx";
+>>>>>>> origin/main
 // import App from "./ch06_effect/Practice.jsx";
 // import App from "./ch07_todo/App.jsx";
 // import App from "./ch07_todo/Practice.jsx";
