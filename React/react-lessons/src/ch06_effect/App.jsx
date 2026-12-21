@@ -422,9 +422,7 @@ function Posts() { // [순서05]
 
     loadPosts();
 
-    return () => {
-      ignore = true; // 다음 요청이 시작되면 이전 요청의 결과는 무시
-    };
+    return () => ignore = true; // 다음 요청이 시작되면 이전 요청의 결과는 무시
   }, [userId]);
 
   return (
