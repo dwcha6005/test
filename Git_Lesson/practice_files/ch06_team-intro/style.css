@@ -1,0 +1,21 @@
+body {
+  max-width: 720px;
+  margin: 40px auto;
+  font-family: sans-serif;
+  background: #f7f7fb;
+  color: #222;
+}
+
+h1 {
+  color: royalblue;
+}
+
+.notice {
+  padding: 8px 12px;
+  background: #fff7d6;
+  border-left: 4px solid orange;
+}
+
+.members li {
+  margin: 6px 0;
+}

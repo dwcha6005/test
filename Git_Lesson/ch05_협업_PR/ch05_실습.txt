@@ -1,0 +1,77 @@
+=====================================================================
+ ch05 실습 - 협업 (조별, 3인 1조 기준)
+=====================================================================
+ 역할 : 팀장 A / 조원 B / 조원 C   (2인 조면 B 역할을 A가 같이 한다)
+
+< 문제 1. 팀 저장소 준비 > [기초]
+ ① A : GitHub에 "team-quiz" Public 저장소를 README 포함으로 만들고 B, C를 협업자로 초대하시오.
+ ② B, C : 초대를 수락하고 C:\git-practice\team-quiz 에 클론하시오. A도 클론하시오.
+ ③ A : main 보호 규칙(PR 필수, 승인 1명)을 설정하시오.
+ ④ B : main 에서 아무 파일이나 커밋하고 바로 푸시해 보시오. 어떤 결과가 나오는가? (확인 후 그 커밋은 초기화로 취소)
+
+< 문제 2. 각자 문제 내기 > [기초]
+ ① 각자 feature/quiz-이름 브랜치를 만들고 quiz-이름.txt 에 퀴즈 1문제와 정답을 쓰시오.
+ ② 커밋 → 푸시 → PR (Reviewers : 다른 조원 1명)
+ ③ 리뷰어는 줄 댓글 1개 이상 남기고 Approve, 팀장 A가 병합하시오.
+ ④ 모두 main 을 풀 받아서 퀴즈 파일 3개가 다 있는지 확인하시오.
+
+< 문제 3. 리뷰 반영 > [응용]
+ ① B : feature/b-fix 브랜치에서 quiz-B.txt 의 문제를 하나 더 추가해 PR을 만드시오.
+ ② A : "정답에 해설도 써 주세요" 라고 Request changes 하시오.
+ ③ B : 같은 브랜치에서 해설을 추가해 커밋, 푸시하시오. PR에 커밋이 추가되었는지 확인하시오.
+ ④ A : Approve → 병합 → Delete branch
+
+< 문제 4. PR 충돌 > [응용]
+ ① README.md 에 "## 팀원" 아래 줄을 B와 C가 "동시에" 각자 자기 브랜치에서 다르게 고치시오.
+      B : 팀원 : B만 씀    /    C : 팀원 : C만 씀
+ ② B의 PR을 먼저 병합하시오.
+ ③ C의 PR이 충돌 상태인 것을 확인하고, C가 자기 컴퓨터에서 해결해 최종적으로
+      팀원 : A, B, C
+    가 되게 하시오. 그다음 병합하시오.
+
+< 문제 5. 오래된 브랜치 따라잡기 > [심화]
+ ① C : feature/c-long 브랜치를 만들고 커밋 1개를 한 뒤, 그대로 둔다. (PR 만들지 않음)
+ ② 그동안 A, B가 PR 2개를 main 에 병합한다.
+ ③ C : feature/c-long 에 최신 main 을 반영한 뒤 PR을 만들고 병합하시오.
+ ④ 병합 후 모두 로컬 / GitHub 의 다 쓴 브랜치를 정리하시오. (origin/... 목록 정리 포함)
+
+
+=====================================================================
+ 정답
+=====================================================================
+< 문제 1 >
+ ① New repository → team-quiz → Public → Add README 체크 → Create
+    Settings → Collaborators → Add people → B, C 아이디
+ ② 메일 / 알림에서 Accept → Code 버튼 주소 복사 → Sourcetree + → 복제(Clone)
+ ③ Settings → Branches → Add branch protection rule → main
+    → Require a pull request before merging + Require approvals 1 → Create
+ ④ 푸시 거절 : main 이 보호되어 있어 PR 없이 바꿀 수 없다는 메시지 (protected branch ... changes must be made through a pull request)
+    → 기록에서 origin/main 커밋 오른쪽 클릭 → 이 커밋까지 초기화 → 혼합(Mixed) → 남은 변경은 폐기
+
+< 문제 2 >
+ ① main 에서 풀 → 브랜치 버튼 → feature/quiz-b → 파일 만들기
+ ② 커밋 → 푸시(추적 체크) → GitHub Compare & pull request → Reviewers 지정 → Create
+ ③ Files changed → 줄 옆 + → 댓글 → Review changes → Approve → Submit
+    A : Merge pull request → Confirm merge
+ ④ main 더블클릭 → 풀
+
+< 문제 3 >
+ ② Files changed → Review changes → Request changes → 댓글 → Submit
+ ③ feature/b-fix 에서 수정 → 커밋 → 푸시 → PR Commits 탭에 커밋이 2개
+    ※ 새 PR을 만들지 않는다. 같은 브랜치에 푸시하면 같은 PR이 업데이트된다.
+
+< 문제 4 >
+ ③ C : main 더블클릭 → 풀 → feature/c 더블클릭 → main 오른쪽 클릭 → 현재 브랜치로 병합 → 충돌
+        <<<<<<< HEAD
+        팀원 : C만 씀
+        =======
+        팀원 : B만 씀
+        >>>>>>> main
+    → "팀원 : A, B, C" 한 줄로 정리 → 저장 → 스테이지 → 커밋 → 푸시 → PR 초록색 → 리뷰 → 병합
+
+< 문제 5 >
+ ③ main 풀 → feature/c-long 이동 → main 을 현재 브랜치로 병합(Merge main into current branch) → 푸시 → PR
+ ④ 로컬 : main 으로 이동 → 다 쓴 브랜치 오른쪽 클릭 → 삭제
+    GitHub : PR 병합 화면의 Delete branch (또는 저장소 → branches → 휴지통 아이콘)
+    origin/... 정리 : 패치 → "원격에서 삭제된 추적 브랜치 제거(Prune ...)" 체크
+=====================================================================
