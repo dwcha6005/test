@@ -29,7 +29,7 @@ import "./index.css";
 // import App from "./ch07_todo/Practice.jsx";
 
 /* ---------------- React Router ---------------- */
-import App from "./ch08_router/App.jsx";
+// import App from "./ch08_router/App.jsx";
 // import App from "./ch08_router/Practice.jsx";
 
 /* ---------------- styled-components ---------------- */
@@ -37,7 +37,7 @@ import App from "./ch08_router/App.jsx";
 // import App from "./ch09_styled/Practice.jsx";
 
 /* ---------------- Context API ---------------- */
-// import App from "./ch10_context/App.jsx";
+import App from "./ch10_context/App.jsx";
 // import App from "./ch10_context/Practice.jsx";
 
 /* ---------------- useReducer ---------------- */
