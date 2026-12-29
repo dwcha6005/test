@@ -1,0 +1,25 @@
+1. 샘플 DB 다운로드
+Employees Sample DB GitHub
+https://github.com/datacharmer/test_db?utm_source=chatgpt.com
+Code - Download ZIP
+
+2. 압축 해제
+C드라이브에 employees 폴더를 위치 시킨다.
+C:\employees
+
+3. CMD(명령 프롬프트) 실행
+관리자 권한으로 CMD 실행
+압축 해제한 폴더로 이동
+cd C:\employees
+
+4. MySQL 접속
+환경변수 추가
+CMD창 관리자로 실행
+SETX PATH "%PATH%;C:\Program Files\MySQL\MySQL Server 8.0\bin"
+=> 환경변수 추가 후 cmd 재시작
+mysql -u root -p
+비밀번호 입력 후 접속
+
+5. employees DB 설치
+source employees.sql;
+설치 완료 후 workbench로 이동해서 테이블 확인

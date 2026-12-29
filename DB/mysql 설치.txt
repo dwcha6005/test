@@ -1,0 +1,23 @@
+- Choosing a Setup Type
+	Custom 선택
+- Select Products
+	MySQL Server, MySQL Workbench, Sample and Examples 추가
+- Check Requirements
+	Excute (Visual C++ 나오면 체크)
+- Installation
+	Excute
+
+- Type and Networking
+	Port: 3306 확인
+- Auth Method
+	잴 위에 next
+- Accounts and Roles
+	1234 next
+- Windows Service
+	서비스 네임: MySQL
+- Server File Permissions
+	잴위에꺼 next
+- Apply Configuration
+	Excute
+- Connect To Server
+	password 입력 후 check 후 next
