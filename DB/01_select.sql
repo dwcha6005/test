@@ -77,6 +77,40 @@ SELECT emp_no as "Emp #"
 SELECT CONCAT(last_name, ', ', emp_no) as "Employee and Number"
   FROM EMPLOYEES;  
 
+-- 3. dept_manager 테이블로부터 emp_no, dept_no, from_date, to_date를 출력하되
+--   컬럼 제목을 각각 Manager #, Dept #, Start Date, End Date로 지정하여 출력하시오.
+desc dept_manager;
+SELECT emp_no as "Manager #"
+	 , dept_no as "Dept #"
+	 , from_date as "Start Date"
+	 , to_date as "End Date"
+  FROM DEPT_MANAGER;
+
+-- 4. dept_emp 테이블로부터 사원이 소속된 적 있는 부서번호(dept_no)를 중복 없이 출력하시오.
+SELECT DISTINCT dept_no
+  FROM DEPT_EMP;
+
+-- 5. departments 테이블로부터 부서명과 부서번호를 하나의 컬럼에 출력하고
+--   컬럼명을 Department로 지정하시오.
+-- 예시) Customer Service (d009)
+SELECT concat(dept_name, ' (', dept_no, ')') as "Department"
+  FROM DEPARTMENTS;
+
+-- 6. salaries 테이블로부터 emp_no, 연봉(salary), 보너스 5000을 더한 연봉,
+--   보너스를 더한 연봉의 월급을 출력하되 컬럼 제목을 각각
+--   empNo, salary, bonusSalary, bonusMonthly로 지정하여 출력하시오.
+-- 힌트) 덧셈을 나눗셈보다 먼저 계산하려면 괄호 사용
+SELECT emp_no as empNo
+	 , salary
+	 , salary+5000 as bonusSalary
+	 , (salary+5000)/12 as bonusMonthly
+  FROM SALARIES;
+
+-- 7. titles 테이블로부터 사원번호, 직급, 근무 기간을 하나의 문장으로 출력하고
+--   컬럼명을 Title History로 지정하시오.
+-- 예시) 10001 : Senior Engineer (1986-06-26 ~ 9999-01-01)
+SELECT concat(emp_no, ' : ', title, ' (', from_date, ' ~ ', to_date, ')') as "Title History"
+  FROM TITLES;
 
 
 
